@@ -3558,6 +3558,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         window.startSubscriptionCountdown = startSubscriptionCountdown;
 
+/* PERSONAL WEBSITE REGISTRATION MODAL OPEN */
+(() => {
+    const registerBtn = document.getElementById("personalWebsiteRegisterBtn");
+    const modal = document.getElementById("personalWebsiteModal");
+
+    if (!registerBtn || !modal) return;
+
+    registerBtn.addEventListener("click", () => {
+        modal.classList.add("active");
+    });
+})();
+
 /* MEDZONEX HOMEPAGE MANUAL AD DRAG SCROLL */
 (() => {
     const slider = document.getElementById("welcomeAds");

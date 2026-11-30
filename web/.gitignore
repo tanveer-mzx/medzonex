@@ -1,0 +1,4 @@
+.env
+serviceAccountKey.json
+websiteStudioServiceAccount.json
+node_modules/

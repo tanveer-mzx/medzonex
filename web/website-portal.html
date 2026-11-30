@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Studio | Client Portal</title>
+    <meta name="description" content="Website Studio client portal for website projects and services.">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Inter, Arial, sans-serif;
+            background: #080d19;
+            color: #f4f7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .portal-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(65, 105, 255, .18), transparent 38%),
+                radial-gradient(circle at 85% 80%, rgba(145, 65, 255, .16), transparent 38%);
+        }
+
+        .portal-container {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-mark {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 14px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #5578ff, #9b5cff);
+            font-size: 25px;
+            font-weight: 800;
+            box-shadow: 0 10px 40px rgba(92, 92, 255, .3);
+        }
+
+        .brand h1 {
+            font-size: 26px;
+            letter-spacing: -.7px;
+        }
+
+        .brand h1 span {
+            color: #8a9fff;
+        }
+
+        .brand p {
+            margin-top: 8px;
+            color: #929db5;
+            font-size: 14px;
+        }
+
+        .portal-card {
+            padding: 32px;
+            background: rgba(17, 25, 44, .88);
+            border: 1px solid rgba(144, 164, 220, .15);
+            border-radius: 24px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, .35);
+            backdrop-filter: blur(20px);
+        }
+
+        .portal-card h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #929db5;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #d8e0f1;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border: 1px solid #293650;
+            border-radius: 12px;
+            background: #0b1222;
+            color: white;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            border-color: #718cff;
+            box-shadow: 0 0 0 3px rgba(113, 140, 255, .12);
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: flex-end;
+            margin: -2px 0 20px;
+        }
+
+        .text-btn {
+            border: 0;
+            background: none;
+            color: #91a8ff;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 49px;
+            border: 0;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(110deg, #5478ff, #8759f8);
+            box-shadow: 0 8px 25px rgba(87, 102, 255, .22);
+        }
+
+        .submit-btn:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .switch-text {
+            text-align: center;
+            color: #929db5;
+            font-size: 13px;
+            margin-top: 22px;
+        }
+
+        .switch-text button {
+            border: 0;
+            background: none;
+            color: #91a8ff;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .portal-message {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .portal-message.error {
+            color: #ff909b;
+        }
+
+        .portal-message.success {
+            color: #75ddb0;
+        }
+
+        .portal-footer {
+            text-align: center;
+            margin-top: 22px;
+            color: #69758e;
+            font-size: 12px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            .portal-card {
+                padding: 25px 21px;
+            }
+
+            .brand h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="portal-bg"></div>
+
+<main class="portal-container">
+
+    <header class="brand">
+        <div class="brand-mark">W</div>
+        <h1>Website <span>Studio</span></h1>
+        <p>Your vision. Our digital craft.</p>
+    </header>
+
+    <section class="portal-card">
+
+        <!-- LOGIN -->
+        <form id="portalLoginForm">
+            <h2>Welcome back</h2>
+            <p class="subtitle">Login to access your website project portal.</p>
+
+            <div class="form-group">
+                <label for="portalLoginEmail">Email Address</label>
+                <input type="email" id="portalLoginEmail" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="portalLoginPassword">Password</label>
+                <input type="password" id="portalLoginPassword" autocomplete="current-password" placeholder="Enter your password" required>
+            </div>
+
+            <div class="form-options">
+                <button type="button" class="text-btn" id="portalForgotPassword">Forgot password?</button>
+            </div>
+
+            <button type="submit" class="submit-btn" id="portalLoginBtn">Login</button>
+
+            <p class="portal-message" id="portalLoginMessage" role="status"></p>
+
+            <p class="switch-text">
+                Don't have an account?
+                <button type="button" id="showPortalSignup">Create account</button>
+            </p>
+        </form>
+
+        <!-- PASSWORD RESET -->
+        <section id="portalResetSection" hidden>
+            <h2>Reset Password</h2>
+            <p class="subtitle">Reset your Website Studio account password using email OTP.</p>
+
+            <div class="form-group">
+                <label for="portalResetEmail">Email Address</label>
+                <input type="email" id="portalResetEmail" autocomplete="email" placeholder="you@example.com">
+            </div>
+
+            <button type="button" class="submit-btn" id="portalResetSendOtpBtn">Send OTP</button>
+
+            <div id="portalResetOtpFields" hidden>
+                <div class="form-group">
+                    <label for="portalResetOtp">6-Digit OTP</label>
+                    <input type="text" id="portalResetOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter OTP">
+                </div>
+
+                <div class="form-group">
+                    <label for="portalResetNewPassword">New Password</label>
+                    <input type="password" id="portalResetNewPassword" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
+                </div>
+
+                <div class="form-group">
+                    <label for="portalResetConfirmPassword">Confirm New Password</label>
+                    <input type="password" id="portalResetConfirmPassword" autocomplete="new-password" minlength="8" placeholder="Re-enter new password">
+                </div>
+
+                <button type="button" class="submit-btn" id="portalResetPasswordBtn">Reset Password</button>
+            </div>
+
+            <p class="portal-message" id="portalResetMessage" role="status"></p>
+
+            <p class="switch-text">
+                <button type="button" id="portalResetBackBtn">Back to Login</button>
+            </p>
+        </section>
+
+        <!-- SIGNUP -->
+        <form id="portalSignupForm" hidden>
+            <h2>Create your account</h2>
+            <p class="subtitle">Register separately for Website Studio.</p>
+
+            <div class="form-group">
+                <label for="portalSignupName">Full Name</label>
+                <input type="text" id="portalSignupName" autocomplete="name" placeholder="Your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="portalSignupMobile">Mobile Number</label>
+                <input type="tel" id="portalSignupMobile" autocomplete="tel" placeholder="Your mobile number" required>
+            </div>
+
+            <div class="form-group">
+                <label for="portalSignupEmail">Email Address</label>
+                <input type="email" id="portalSignupEmail" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="portalSignupPassword">Password</label>
+                <input type="password" id="portalSignupPassword" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+            </div>
+
+            <div class="form-group">
+                <label for="portalSignupConfirm">Confirm Password</label>
+                <input type="password" id="portalSignupConfirm" autocomplete="new-password" minlength="8" placeholder="Re-enter password" required>
+            </div>
+
+            <div class="form-group legal-consent">
+                <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                    <input type="checkbox" id="portalPrivacyConsent" style="margin-top:4px;" required>
+                    <span>I agree to the <a href="privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
+                </label>
+
+                <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-top:12px;">
+                    <input type="checkbox" id="portalTermsConsent" style="margin-top:4px;" required>
+                    <span>I agree to the <a href="terms-and-conditions.html" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a></span>
+                </label>
+            </div>
+
+            <div id="portalOtpSection" hidden>
+                <div class="form-group">
+                    <label for="portalSignupOtp">6-Digit Email OTP</label>
+                    <input
+                        type="text"
+                        id="portalSignupOtp"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        placeholder="Enter verification code"
+                    >
+                </div>
+                <button type="button" class="submit-btn" id="portalVerifyOtpBtn">Verify OTP</button>
+                <button type="button" id="portalResendOtpBtn">Resend OTP</button>
+                <p id="portalOtpMessage" class="portal-message" role="status"></p>
+            </div>
+
+            <button type="submit" class="submit-btn" id="portalSignupBtn">Create Account</button>
+
+            <p class="portal-message" id="portalSignupMessage" role="status"></p>
+
+            <p class="switch-text">
+                Already have an account?
+                <button type="button" id="showPortalLogin">Login</button>
+            </p>
+        </form>
+
+    </section>
+
+    <footer class="portal-footer">
+        &copy; 2026 Website Studio. All rights reserved.
+    </footer>
+
+</main>
+
+    <script type="module" src="js/website-portal.js"></script>
+</body>
+</html>

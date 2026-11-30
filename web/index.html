@@ -161,6 +161,21 @@
                     </div>
                 </div>
 
+                <div class="welcome-ad-slide personal-website-slide">
+                    <div class="welcome-ad-copy">
+                        <span>PERSONAL WEBSITE SERVICES</span>
+                        <h2>Your Business Deserves Its Own Website.</h2>
+                        <p>Get a modern, professional website for your business, portfolio, clinic, or personal brand. Tell us your idea—we'll help bring it online.</p>
+                        <strong>YOUR IDEA. YOUR WEBSITE. YOUR IDENTITY.</strong>
+                        <button type="button" class="primary-btn" id="personalWebsiteRegisterBtn">
+                            Register Now
+                        </button>
+                    </div>
+                    <div class="welcome-ad-image">
+                        <img src="assets/ads/personal-website.jpg" alt="Personal Website Design Service" onerror="this.style.display='none'">
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -3358,6 +3373,46 @@
 
     </div>
 
+
+    <!-- =================================================
+         PERSONAL WEBSITE REGISTRATION MODAL
+    ================================================== -->
+
+    <div id="personalWebsiteModal" class="modal">
+        <div class="modal-card personal-website-modal-card">
+            <button type="button" class="modal-close" data-close-modal="personalWebsiteModal">×</button>
+
+            <h2>Let's Build Your Website 🚀</h2>
+            <p>Tell us about your idea. Our team will contact you to discuss your website.</p>
+
+            <form id="personalWebsiteForm">
+                <label for="pwFullName">Full Name</label>
+                <input type="text" id="pwFullName" name="fullName" placeholder="Enter your full name" required>
+
+                <label for="pwMobile">Mobile Number</label>
+                <input type="tel" id="pwMobile" name="mobile" placeholder="Enter mobile number" pattern="[0-9]{10}" maxlength="10" required>
+
+                <label for="pwEmail">Email Address</label>
+                <input type="email" id="pwEmail" name="email" placeholder="Enter email address" required>
+
+                <label for="pwWebsiteType">Website Type</label>
+                <select id="pwWebsiteType" name="websiteType" required>
+                    <option value="">Select website type</option>
+                    <option value="Business">Business Website</option>
+                    <option value="Portfolio">Portfolio</option>
+                    <option value="Clinic">Clinic / Healthcare</option>
+                    <option value="Personal">Personal Website</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="pwDetails">Tell us what website you need</label>
+                <textarea id="pwDetails" name="details" rows="4" placeholder="Describe your idea, features, or requirements..." required></textarea>
+
+                <button type="submit" class="primary-btn" id="pwSubmitBtn">Submit Registration</button>
+                <p id="pwFormMessage" role="status"></p>
+            </form>
+        </div>
+    </div>
 
     <!-- =================================================
          PRIVACY MODAL
