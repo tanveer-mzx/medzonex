@@ -206,6 +206,7 @@ app.post(
 // ======================================================
 
 const defaultOrigins = [
+    "https://medzonex-backend.onrender.com",
     "https://medzonex.site",
     "https://www.medzonex.site",
     "https://data-2c37b--razorpay-preview-1ukxsgdx.web.app",
