@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MedZoneX Website Studio Owner Administration.">
+    <title>Owner Admin | MedZoneX Website Studio</title>
+    <link rel="stylesheet" href="css/website-studio-admin.css">
+</head>
+<body>
+    <div class="admin-bg"></div>
+
+    <main class="admin-container">
+        <header class="brand">
+            <div class="brand-mark">M</div>
+            <h1>MedZone<span>X</span></h1>
+            <p>Website Studio · Owner Administration</p>
+        </header>
+
+        <section class="admin-card">
+            <div class="secure-badge">
+                <span class="secure-dot"></span>
+                RESTRICTED ACCESS
+            </div>
+
+            <h2>Owner Admin Login</h2>
+            <p class="subtitle">Sign in with your authorized administrator account.</p>
+
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label for="adminEmail">Email Address</label>
+                    <input
+                        type="email"
+                        id="adminEmail"
+                        autocomplete="username"
+                        placeholder="Admin email address"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="adminPassword"
+                            autocomplete="current-password"
+                            placeholder="Enter your password"
+                            required
+                        >
+                        <button type="button" id="togglePassword" class="toggle-password">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="adminLoginBtn" class="login-btn">
+                    Secure Login
+                </button>
+
+                <p id="adminLoginMessage" class="admin-message" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="security-note">
+                <span>🔒</span>
+                Access is restricted to the authorized owner account.
+            </div>
+        </section>
+
+        <footer>
+            &copy; 2026 MedZoneX · Website Studio
+        </footer>
+    </main>
+
+    <script type="module" src="js/website-studio-admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Inter, Arial, sans-serif;
+    background: #080d19;
+    color: #f4f7ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.admin-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(65, 105, 255, .18), transparent 38%),
+        radial-gradient(circle at 85% 80%, rgba(145, 65, 255, .16), transparent 38%);
+}
+
+.admin-container {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+}
+
+.brand {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.brand-mark {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 14px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #5578ff, #9b5cff);
+    font-size: 25px;
+    font-weight: 800;
+    box-shadow: 0 10px 40px rgba(92, 92, 255, .3);
+}
+
+.brand h1 {
+    font-size: 26px;
+    letter-spacing: -.7px;
+}
+
+.brand h1 span {
+    color: #8a9fff;
+}
+
+.brand p {
+    margin-top: 8px;
+    color: #929db5;
+    font-size: 14px;
+}
+
+.admin-card {
+    padding: 32px;
+    background: rgba(17, 25, 44, .88);
+    border: 1px solid rgba(144, 164, 220, .15);
+    border-radius: 24px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .35);
+    backdrop-filter: blur(20px);
+}
+
+.secure-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(75, 210, 150, .2);
+    border-radius: 30px;
+    background: rgba(75, 210, 150, .08);
+    color: #72dfad;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.secure-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #55d99b;
+    box-shadow: 0 0 10px rgba(85, 217, 155, .7);
+}
+
+.admin-card h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #929db5;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 26px;
+}
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #dce4f7;
+}
+
+.form-group input {
+    width: 100%;
+    height: 49px;
+    padding: 0 14px;
+    border: 1px solid rgba(144, 164, 220, .2);
+    border-radius: 11px;
+    outline: none;
+    background: rgba(7, 13, 27, .75);
+    color: #f4f7ff;
+    font-size: 14px;
+}
+
+.form-group input:focus {
+    border-color: #718cff;
+    box-shadow: 0 0 0 3px rgba(95, 120, 255, .12);
+}
+
+.form-group input::placeholder {
+    color: #65718b;
+}
+
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap input {
+    padding-right: 65px;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 13px;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: #9baeff;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.login-btn {
+    width: 100%;
+    height: 50px;
+    margin-top: 5px;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #5578ff, #8958ed);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .2s, transform .2s;
+}
+
+.login-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.login-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.admin-message {
+    min-height: 20px;
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ff8585;
+}
+
+.admin-message.success {
+    color: #72dfad;
+}
+
+.security-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(144, 164, 220, .12);
+    color: #8995ae;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+footer {
+    margin-top: 25px;
+    text-align: center;
+    color: #68748e;
+    font-size: 12px;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 18px;
+    }
+
+    .admin-card {
+        padding: 25px 21px;
+    }
+}

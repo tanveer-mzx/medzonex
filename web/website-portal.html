@@ -328,6 +328,8 @@
                 </label>
             </div>
 
+            <button type="button" class="submit-btn" id="portalSendOtpBtn">Send OTP</button>
+
             <div id="portalOtpSection" hidden>
                 <div class="form-group">
                     <label for="portalSignupOtp">6-Digit Email OTP</label>
@@ -342,11 +344,11 @@
                     >
                 </div>
                 <button type="button" class="submit-btn" id="portalVerifyOtpBtn">Verify OTP</button>
-                <button type="button" id="portalResendOtpBtn">Resend OTP</button>
+                <button type="button" id="portalResendOtpBtn" hidden>Resend OTP</button>
                 <p id="portalOtpMessage" class="portal-message" role="status"></p>
             </div>
 
-            <button type="submit" class="submit-btn" id="portalSignupBtn">Create Account</button>
+            <button type="submit" class="submit-btn" id="portalSignupBtn" hidden>Create Account</button>
 
             <p class="portal-message" id="portalSignupMessage" role="status"></p>
 

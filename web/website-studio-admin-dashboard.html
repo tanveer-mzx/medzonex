@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | MedZoneX</title>
+    <link rel="stylesheet" href="css/website-studio-admin-dashboard.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">M</div>
+            <div>
+                <h1>MedZone<span>X</span></h1>
+                <p>Website Studio · Owner Admin</p>
+            </div>
+        </div>
+        <div class="top-actions">
+            <span class="admin-label">OWNER ACCESS</span>
+            <button id="refreshBtn" class="refresh-btn">↻ Refresh</button>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <section class="welcome">
+            <div>
+                <h2>Admin Overview</h2>
+                <p>Monitor customers, website projects and payments.</p>
+            </div>
+            <p id="lastUpdated" class="last-updated">Loading dashboard...</p>
+        </section>
+
+        <div id="dashboardMessage" class="dashboard-message" role="status"></div>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <p>Total Customers</p>
+                <h3 id="totalCustomers">—</h3>
+            </article>
+            <article class="stat-card">
+                <p>Total Requests</p>
+                <h3 id="totalRequests">—</h3>
+            </article>
+            <article class="stat-card">
+                <p>Pending Requests</p>
+                <h3 id="pendingRequests">—</h3>
+            </article>
+            <article class="stat-card">
+                <p>In Progress</p>
+                <h3 id="inProgressProjects">—</h3>
+            </article>
+            <article class="stat-card">
+                <p>Completed</p>
+                <h3 id="completedProjects">—</h3>
+            </article>
+            <article class="stat-card">
+                <p>Paid Orders</p>
+                <h3 id="paidOrders">—</h3>
+            </article>
+            <article class="stat-card revenue-card">
+                <p>Total Revenue</p>
+                <h3 id="totalRevenue">—</h3>
+            </article>
+            <article class="stat-card">
+                <p>Unpaid Pending Orders</p>
+                <h3 id="pendingOrdersCount">—</h3>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Website Requests</h2>
+                    <p>Customer project submissions and payment status</p>
+                </div>
+                <span id="requestCount" class="count-badge">0 records</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Request ID</th>
+                            <th>Website / Brand</th>
+                            <th>Package</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Amount</th>
+                            <th>Submitted</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestsTable">
+                        <tr><td colspan="9" class="empty">Loading requests...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Registered Customers</h2>
+                    <p>Website Studio customer accounts</p>
+                </div>
+                <span id="customerCount" class="count-badge">0 records</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Mobile</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTable">
+                        <tr><td colspan="4" class="empty">Loading customers...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p class="data-note" id="dataNote">
+            Dashboard data is read-only. Administrative access is server-authorized.
+        </p>
+    </main>
+
+    <script type="module" src="js/website-studio-admin-dashboard.js"></script>
+</body>
+</html>

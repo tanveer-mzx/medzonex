@@ -135,85 +135,122 @@ showLoginBtn?.addEventListener("click", () => {
     showMessage(otpMessage, "");
 });
 
-/* SIGNUP — REQUEST OTP */
-signupForm?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+/* SIGNUP OTP FLOW */
+const sendOtpBtn = document.getElementById("portalSendOtpBtn");
 
-    const name = document.getElementById("portalSignupName")?.value.trim();
-    const mobile = document.getElementById("portalSignupMobile")?.value.trim();
-    const email = document.getElementById("portalSignupEmail")?.value.trim();
-    const password = document.getElementById("portalSignupPassword")?.value;
-    const confirmPassword = document.getElementById("portalSignupConfirm")?.value;
+let signupOtpVerified = false;
+let resendCooldownInterval = null;
+let resendCooldownUntil = 0;
 
-    showMessage(signupMessage, "");
+function getSignupValues() {
+    return {
+        name: document.getElementById("portalSignupName")?.value.trim(),
+        mobile: document.getElementById("portalSignupMobile")?.value.trim(),
+        email: document.getElementById("portalSignupEmail")?.value.trim().toLowerCase(),
+        password: document.getElementById("portalSignupPassword")?.value,
+        confirmPassword: document.getElementById("portalSignupConfirm")?.value
+    };
+}
 
-    if (!name || !mobile || !email || !password || !confirmPassword) {
-        showMessage(signupMessage, "All fields are required.");
-        return;
+function validateSignup(values) {
+    if (!values.name || !values.mobile || !values.email ||
+        !values.password || !values.confirmPassword) {
+        throw new Error("All fields are required.");
+    }
+
+    if (!/^[0-9+\-\s()]{8,20}$/.test(values.mobile)) {
+        throw new Error("Enter a valid mobile number.");
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+        throw new Error("Enter a valid email address.");
+    }
+
+    if (values.password.length < 8) {
+        throw new Error("Password must be at least 8 characters.");
+    }
+
+    if (values.password !== values.confirmPassword) {
+        throw new Error("Passwords do not match.");
     }
 
     if (!privacyConsent?.checked || !termsConsent?.checked) {
-        showMessage(
-            signupMessage,
-            "Please accept the Privacy Policy and Terms & Conditions to continue."
+        throw new Error("Please accept the Privacy Policy and Terms & Conditions.");
+    }
+}
+
+function startResendCountdown(seconds = 60) {
+    clearInterval(resendCooldownInterval);
+
+    resendCooldownUntil = Date.now() + seconds * 1000;
+
+    if (resendOtpBtn) {
+        resendOtpBtn.hidden = false;
+        resendOtpBtn.disabled = true;
+    }
+
+    function update() {
+        const remaining = Math.max(
+            0,
+            Math.ceil((resendCooldownUntil - Date.now()) / 1000)
         );
-        return;
+
+        if (resendOtpBtn) {
+            resendOtpBtn.textContent = remaining > 0
+                ? `Resend OTP in ${remaining}s`
+                : "Resend OTP";
+            resendOtpBtn.disabled = remaining > 0;
+        }
+
+        if (remaining <= 0) {
+            clearInterval(resendCooldownInterval);
+        }
     }
 
-    if (!/^[0-9+\-\s()]{8,20}$/.test(mobile)) {
-        showMessage(signupMessage, "Enter a valid mobile number.");
-        return;
-    }
+    update();
+    resendCooldownInterval = setInterval(update, 1000);
+}
 
-    if (password.length < 8) {
-        showMessage(signupMessage, "Password must be at least 8 characters.");
-        return;
-    }
+/* SEND OTP */
+sendOtpBtn?.addEventListener("click", async () => {
+    const values = getSignupValues();
 
-    if (password !== confirmPassword) {
-        showMessage(signupMessage, "Passwords do not match.");
-        return;
-    }
-
-    setLoading(signupBtn, true, "Create Account");
+    showMessage(signupMessage, "");
+    showMessage(otpMessage, "");
 
     try {
-        const data = await apiRequest(
+        validateSignup(values);
+
+        setLoading(sendOtpBtn, true, "Send OTP");
+
+        const result = await apiRequest(
             "/api/website-studio/signup",
             {
-                name,
-                mobile,
-                email,
-                password,
+                name: values.name,
+                mobile: values.mobile,
+                email: values.email,
+                password: values.password,
                 privacyAccepted: privacyConsent.checked,
                 termsAccepted: termsConsent.checked
             }
         );
 
-        pendingSignupEmail = email;
+        pendingSignupEmail = values.email;
+        signupOtpVerified = false;
 
-        otpSection.hidden = false;
-        otpInput.value = "";
-        otpInput.focus();
+        if (otpSection) otpSection.hidden = false;
+        if (signupBtn) signupBtn.hidden = true;
+        sendOtpBtn.hidden = true;
+        if (otpInput) otpInput.value = "";
 
-        showMessage(
-            signupMessage,
-            data.message || "OTP sent to your email.",
-            "success"
-        );
-
+        showMessage(otpMessage, result.message, "success");
         startOtpCountdown(300);
+        startResendCountdown(60);
 
     } catch (error) {
-        console.error("Website Studio signup error:", error);
-
-        showMessage(
-            signupMessage,
-            error.message || "Unable to start signup."
-        );
-
+        showMessage(signupMessage, error.message);
     } finally {
-        setLoading(signupBtn, false, "Create Account");
+        setLoading(sendOtpBtn, false, "Send OTP");
     }
 });
 
@@ -222,19 +259,19 @@ verifyOtpBtn?.addEventListener("click", async () => {
     const otp = otpInput?.value.trim();
 
     if (!pendingSignupEmail) {
-        showMessage(otpMessage, "Please start signup again.");
+        showMessage(otpMessage, "Please send an OTP first.");
         return;
     }
 
     if (!/^\d{6}$/.test(otp || "")) {
-        showMessage(otpMessage, "Enter the 6-digit OTP.");
+        showMessage(otpMessage, "Enter a valid 6-digit OTP.");
         return;
     }
 
-    setLoading(verifyOtpBtn, true, "Verify OTP");
-
     try {
-        const data = await apiRequest(
+        setLoading(verifyOtpBtn, true, "Verify OTP");
+
+        const result = await apiRequest(
             "/api/website-studio/verify-otp",
             {
                 email: pendingSignupEmail,
@@ -242,27 +279,17 @@ verifyOtpBtn?.addEventListener("click", async () => {
             }
         );
 
+        signupOtpVerified = true;
         clearInterval(otpTimerInterval);
+        clearInterval(resendCooldownInterval);
 
-        showMessage(
-            otpMessage,
-            data.message || "Email verified and account created successfully!",
-            "success"
-        );
+        if (otpSection) otpSection.hidden = true;
+        if (signupBtn) signupBtn.hidden = false;
 
-        signupForm.reset();
-        otpInput.value = "";
-        otpSection.hidden = true;
-        pendingSignupEmail = "";
+        showMessage( signupMessage, result.message, "success" );
 
     } catch (error) {
-        console.error("Website Studio OTP verification error:", error);
-
-        showMessage(
-            otpMessage,
-            error.message || "OTP verification failed."
-        );
-
+        showMessage(otpMessage, error.message);
     } finally {
         setLoading(verifyOtpBtn, false, "Verify OTP");
     }
@@ -270,37 +297,76 @@ verifyOtpBtn?.addEventListener("click", async () => {
 
 /* RESEND OTP */
 resendOtpBtn?.addEventListener("click", async () => {
-    if (!pendingSignupEmail) {
-        showMessage(otpMessage, "Please start signup again.");
+    if (!pendingSignupEmail) return;
+
+    try {
+        setLoading(resendOtpBtn, true, "Resend OTP");
+
+        const result = await apiRequest(
+            "/api/website-studio/resend-otp",
+            { email: pendingSignupEmail }
+        );
+
+        if (otpInput) otpInput.value = "";
+
+        startOtpCountdown(300);
+        startResendCountdown(60);
+
+        showMessage(otpMessage, result.message, "success");
+
+    } catch (error) {
+        showMessage(otpMessage, error.message);
+    } finally {
+        resendOtpBtn.disabled = false;
+    }
+});
+
+/* CREATE ACCOUNT — ONLY AFTER VERIFIED OTP */
+signupForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const values = getSignupValues();
+
+    showMessage(signupMessage, "");
+
+    if (!signupOtpVerified) {
+        showMessage(signupMessage, "Please verify your email OTP first.");
         return;
     }
 
-    setLoading(resendOtpBtn, true, "Resending...");
-
     try {
-        const data = await apiRequest(
-            "/api/website-studio/resend-otp",
+        validateSignup(values);
+
+        setLoading(signupBtn, true, "Create Account");
+
+        const result = await apiRequest(
+            "/api/website-studio/create-account",
             {
-                email: pendingSignupEmail
+                email: pendingSignupEmail,
+                password: values.password
             }
         );
 
+        const credential = await signInWithEmailAndPassword(
+            websiteAuth,
+            pendingSignupEmail,
+            values.password
+        );
+
         showMessage(
-            otpMessage,
-            data.message || "A new OTP has been sent.",
+            signupMessage,
+            result.message + " You are now logged in.",
             "success"
         );
 
-        startOtpCountdown(300);
+        setTimeout(() => {
+            window.location.href = "website-studio-dashboard.html";
+        }, 700);
 
     } catch (error) {
-        showMessage(
-            otpMessage,
-            error.message || "Unable to resend OTP."
-        );
-
+        showMessage(signupMessage, error.message);
     } finally {
-        setLoading(resendOtpBtn, false, "Resend OTP");
+        setLoading(signupBtn, false, "Create Account");
     }
 });
 
@@ -344,10 +410,9 @@ loginForm?.addEventListener("submit", async (event) => {
             "success"
         );
 
-        /*
-         * CLIENT DASHBOARD WILL BE CONNECTED HERE.
-         * Pharmacy login remains separate.
-         */
+        setTimeout(() => {
+            window.location.href = "website-studio-dashboard.html";
+        }, 700);
 
     } catch (error) {
         console.error("Website Studio login error:", error);

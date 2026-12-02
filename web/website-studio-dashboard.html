@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Studio | Dashboard</title>
+    <link rel="stylesheet" href="css/website-studio-dashboard.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div class="brand-text">
+                <strong>MedZoneX</strong>
+                <span>WEBSITE STUDIO</span>
+            </div>
+        </div>
+
+        <div class="menu-label">WORKSPACE</div>
+
+        <nav class="navigation">
+            <a href="#" class="nav-link active" data-section="dashboard">
+                <span class="nav-icon">⌂</span> Dashboard
+            </a>
+
+            <a href="#" class="nav-link" data-section="websites">
+                <span class="nav-icon">▣</span> My Websites
+            </a>
+
+            <a href="#" class="nav-link" data-section="create">
+                <span class="nav-icon">＋</span> Create Website
+            </a>
+
+            <a href="#" class="nav-link" data-section="templates">
+                <span class="nav-icon">▦</span> Templates
+            </a>
+        </nav>
+
+        <div class="menu-label settings-label">PREFERENCES</div>
+
+        <nav class="navigation">
+            <a href="#" class="nav-link" data-section="settings">
+                <span class="nav-icon">⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="upgrade-card">
+                <div class="upgrade-icon">✦</div>
+                <strong>Bring your ideas to life</strong>
+                <p>Build your next website with Website Studio.</p>
+                <button id="startCreatingBtn">Start Creating →</button>
+            </div>
+
+            <div class="sidebar-profile">
+                <div class="avatar" id="sidebarAvatar">U</div>
+                <div class="profile-info">
+                    <strong id="sidebarUserName">Loading...</strong>
+                    <span id="sidebarUserEmail">Please wait</span>
+                </div>
+                <button id="logoutBtn" class="logout-btn" title="Logout">↪</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MOBILE HEADER -->
+    <header class="mobile-header">
+        <button id="menuToggle">☰</button>
+        <strong>MedZoneX <span>Studio</span></strong>
+        <div class="avatar" id="mobileAvatar">U</div>
+    </header>
+
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div class="breadcrumb">Workspace <span>/</span> <strong>Dashboard</strong></div>
+            <div class="topbar-right">
+                <span class="status-dot"></span>
+                <span>Workspace ready</span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD SECTION -->
+        <section class="content-section active" id="section-dashboard">
+
+            <div class="welcome-header">
+                <div>
+                    <div class="eyebrow">YOUR CREATIVE WORKSPACE</div>
+                    <h1>Welcome back, <span id="welcomeName">Creator</span> 👋</h1>
+                    <p>Everything you need to build and manage your websites, all in one place.</p>
+                </div>
+
+                <button class="primary-btn" data-section-target="create">
+                    <span>＋</span> Create New Website
+                </button>
+            </div>
+
+            <!-- STATS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Websites</span>
+                        <div class="stat-icon blue">▣</div>
+                    </div>
+                    <h2 id="totalWebsites">0</h2>
+                    <p>Your website projects</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Published</span>
+                        <div class="stat-icon green">↗</div>
+                    </div>
+                    <h2 id="publishedWebsites">0</h2>
+                    <p>Live websites</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Drafts</span>
+                        <div class="stat-icon orange">✎</div>
+                    </div>
+                    <h2 id="draftWebsites">0</h2>
+                    <p>Work in progress</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Templates</span>
+                        <div class="stat-icon purple">▤</div>
+                    </div>
+                    <h2 id="templateCount">0</h2>
+                    <p>Available designs</p>
+                </div>
+
+            </div>
+
+            <!-- PROJECTS -->
+            <div class="section-heading">
+                <div>
+                    <h2>My Websites</h2>
+                    <p>Manage all your website projects.</p>
+                </div>
+                <button class="text-btn" data-section-target="websites">View All →</button>
+            </div>
+
+            <div class="projects-container" id="recentProjects">
+                <div class="empty-state">
+                    <div class="empty-illustration">🌐</div>
+                    <h3>Your digital journey starts here</h3>
+                    <p>You haven't created a website yet. Start building your first website today.</p>
+                    <button class="primary-btn" data-section-target="create">＋ Create My First Website</button>
+                </div>
+            </div>
+
+            <!-- BOTTOM GRID -->
+            <div class="bottom-grid">
+
+                <div class="panel activity-panel">
+                    <div class="panel-heading">
+                        <h2>Recent Activity</h2>
+                        <span class="live-label">● LIVE</span>
+                    </div>
+
+                    <div id="activityList">
+                        <div class="activity-empty">
+                            <span>◷</span>
+                            <p>Your recent activity will appear here.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel quick-panel">
+                    <div class="panel-heading">
+                        <h2>Quick Start</h2>
+                    </div>
+
+                    <button class="quick-action" data-section-target="create">
+                        <div class="quick-icon blue">＋</div>
+                        <div>
+                            <strong>Create a website</strong>
+                            <span>Start a new project from scratch</span>
+                        </div>
+                        <span class="quick-arrow">→</span>
+                    </button>
+
+                    <button class="quick-action" data-section-target="templates">
+                        <div class="quick-icon purple">▦</div>
+                        <div>
+                            <strong>Explore templates</strong>
+                            <span>Find a design for your project</span>
+                        </div>
+                        <span class="quick-arrow">→</span>
+                    </button>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- MY WEBSITES -->
+        <section class="content-section" id="section-websites">
+
+            <div class="websites-header">
+                <div class="page-heading">
+                    <div class="eyebrow">YOUR PROJECTS</div>
+                    <h1>My Websites</h1>
+                    <p>Track your website requests and project progress.</p>
+                </div>
+
+                <button class="primary-btn websites-request-btn" data-section-target="create">
+                    ＋ Request Website
+                </button>
+            </div>
+
+            <div class="projects-container" id="allProjects">
+                <div class="empty-state">
+                    <div class="empty-illustration">🌐</div>
+                    <h3>No websites yet</h3>
+                    <p>You haven't requested a website yet. Start your first project today.</p>
+                    <button class="primary-btn" data-section-target="create">
+                        ＋ Request Website
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- CREATE WEBSITE REQUEST -->
+        <section class="content-section" id="section-create">
+
+            <div class="page-heading">
+                <div class="eyebrow">NEW PROJECT REQUEST</div>
+                <h1>Request Your Website</h1>
+                <p>Tell us about your business and what kind of website you need. Our team will contact you.</p>
+            </div>
+
+            <div class="request-form-card">
+
+                <div class="request-form-heading">
+                    <div class="request-form-icon">✦</div>
+                    <div>
+                        <h2>Website Request Form</h2>
+                        <p>Share your requirements to get started.</p>
+                    </div>
+                </div>
+
+                <form id="websiteRequestForm">
+
+                    <div class="form-group">
+                        <label>Choose Website Package <span>*</span></label>
+                        <div class="website-package-options">
+                            <label class="website-package-card">
+                                <input type="radio" name="websitePackage" value="basic" required>
+                                <div class="package-card-content">
+                                    <h3>Basic Website</h3>
+                                    <div class="package-price">₹8,000</div>
+                                    <ul>
+                                        <li>Website design & development</li>
+                                        <li>No domain included</li>
+                                        <li>No project files / pen drive</li>
+                                        <li>Future updates: ₹1,000 per update</li>
+                                    </ul>
+                                    <p class="package-note">Website only. Domain and project handover not included.</p>
+                                </div>
+                            </label>
+
+                            <label class="website-package-card">
+                                <input type="radio" name="websitePackage" value="premium" required>
+                                <div class="package-card-content">
+                                    <h3>Premium Website</h3>
+                                    <div class="package-price">₹12,000</div>
+                                    <ul>
+                                        <li>Premium website design & development</li>
+                                        <li>Domain included (initial payment by MedZoneX Studio)</li>
+                                        <li>Project files / pen drive handover</li>
+                                        <li>Additional services excluded from Basic</li>
+                                    </ul>
+                                    <p class="package-note">Future domain renewals paid by client.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requestBrandName">Brand / Business Name <span>*</span></label>
+                        <input
+                            type="text"
+                            id="requestBrandName"
+                            placeholder="Enter your brand or business name"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requestWebsiteType">Website Needed For <span>*</span></label>
+                        <select id="requestWebsiteType" required>
+                            <option value="" disabled selected>Select website type</option>
+                            <option value="Restaurant / Cafe">Restaurant / Cafe</option>
+                            <option value="Medical Store Management">Medical Store Management</option>
+                            <option value="Grocery Shop">Grocery Shop</option>
+                            <option value="Business Website">Business Website</option>
+                            <option value="Personal / Portfolio Website">Personal / Portfolio Website</option>
+                            <option value="E-commerce Website">E-commerce Website</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requestMobile">Mobile Number <span>*</span></label>
+                        <input
+                            type="tel"
+                            id="requestMobile"
+                            placeholder="Enter contact mobile number"
+                            maxlength="15"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requestDetails">Additional Details <small>(Optional)</small></label>
+                        <textarea
+                            id="requestDetails"
+                            rows="5"
+                            maxlength="1500"
+                            placeholder="Tell us what features or design you need for your website..."
+                        ></textarea>
+                    </div>
+
+                    <div id="websiteRequestMessage" class="request-message" hidden></div>
+
+                    <button type="submit" class="primary-btn request-submit-btn" id="websiteRequestSubmit">
+                        Submit Website Request →
+                    </button>
+
+                    <p class="request-form-note">Our team will review your request and contact you.</p>
+
+                </form>
+            </div>
+
+            <!-- WEBSITE STUDIO TERMS MODAL -->
+            <div id="websiteTermsModal" class="website-terms-modal" hidden>
+                <div class="website-terms-overlay"></div>
+                <div class="website-terms-dialog" role="dialog" aria-modal="true" aria-labelledby="websiteTermsTitle">
+                    <div class="website-terms-header">
+                        <h2 id="websiteTermsTitle">Terms & Conditions</h2>
+                        <button type="button" id="websiteTermsClose" class="website-terms-close" aria-label="Close">×</button>
+                    </div>
+
+                    <div class="website-terms-body">
+                        <h3>Website Development & Delivery</h3>
+                        <p>Estimated website delivery time is 7–10 days, subject to project requirements and timely receipt of required content and materials from the customer.</p>
+
+                        <h3>Cancellation & Refund Policy</h3>
+                        <ul>
+                            <li>Cancellation within 24 hours of successful payment: 90% refund.</li>
+                            <li>Cancellation after 24 hours but within 36 hours: 60% refund.</li>
+                            <li>Cancellation after 36 hours: No refund.</li>
+                        </ul>
+                        <p>Cancellation requests must be submitted to support@medzonex.site. The cancellation time is calculated from the successful payment timestamp.</p>
+
+                        <h3>Basic Website — ₹8,000</h3>
+                        <ul>
+                            <li>Website design and development.</li>
+                            <li>Domain is not included.</li>
+                            <li>Project files / pen drive handover is not included.</li>
+                            <li>Future updates are charged at ₹1,000 per update.</li>
+                        </ul>
+
+                        <h3>Premium Website — ₹12,000</h3>
+                        <ul>
+                            <li>Premium website design and development.</li>
+                            <li>Initial domain purchase included, paid by MedZoneX Studio.</li>
+                            <li>Project files / pen drive handover included.</li>
+                            <li>Future domain renewals are payable by the customer.</li>
+                        </ul>
+
+                        <h3>Support & Contact</h3>
+                        <p>Email: <a href="mailto:support@medzonex.site">support@medzonex.site</a></p>
+                        <p>Phone: <a href="tel:+919108526149">+91 91085 26149</a></p>
+
+                        <label class="website-terms-consent">
+                            <input type="checkbox" id="websiteTermsAccept">
+                            <span>I have read and agree to the Terms & Conditions.</span>
+                        </label>
+                    </div>
+
+                    <div class="website-terms-footer">
+                        <button type="button" id="websiteTermsCancel" class="secondary-btn">Cancel</button>
+                        <button type="button" id="websiteTermsContinue" class="primary-btn" disabled>Agree & Continue to Payment</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- TEMPLATES -->
+        <section class="content-section" id="section-templates">
+            <div class="page-heading">
+                <div class="eyebrow">DESIGN YOUR WAY</div>
+                <h1>Website Templates</h1>
+                <p>Discover designs for your next website.</p>
+            </div>
+
+            <div class="template-placeholder">
+                <div class="empty-illustration">🎨</div>
+                <h3>Templates are coming soon</h3>
+                <p>We're preparing beautiful templates for your next project.</p>
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="content-section" id="section-settings">
+            <div class="page-heading">
+                <div class="eyebrow">YOUR ACCOUNT</div>
+                <h1>Settings</h1>
+                <p>Manage your Website Studio account.</p>
+            </div>
+
+            <div class="panel settings-panel">
+                <h2>Profile Information</h2>
+
+                <div class="settings-profile">
+                    <div class="avatar large" id="settingsAvatar">U</div>
+                    <div>
+                        <strong id="settingsName">Loading...</strong>
+                        <p id="settingsEmail">Loading account...</p>
+                    </div>
+                </div>
+
+                <div class="settings-row">
+                    <span>Account Name</span>
+                    <strong id="settingsNameValue">—</strong>
+                </div>
+
+                <div class="settings-row">
+                    <span>Email Address</span>
+                    <strong id="settingsEmailValue">—</strong>
+                </div>
+
+                <div class="settings-row">
+                    <span>Account Status</span>
+                    <strong class="account-status">● Active</strong>
+                </div>
+
+                <button class="danger-btn" id="settingsLogoutBtn">Sign Out</button>
+            </div>
+        </section>
+
+        <footer class="dashboard-footer">
+            <span>© 2026 MedZoneX Website Studio</span>
+            <span>Crafting digital experiences ✦</span>
+        </footer>
+
+    </main>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script type="module" src="js/website-studio-dashboard.js"></script>
+</body>
+</html>

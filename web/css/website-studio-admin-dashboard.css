@@ -1,0 +1,378 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: #080d19;
+    color: #f4f7ff;
+    font-family: Inter, Arial, sans-serif;
+}
+
+.topbar {
+    min-height: 78px;
+    padding: 14px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: rgba(17, 25, 44, .95);
+    border-bottom: 1px solid rgba(144, 164, 220, .13);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-mark {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #5578ff, #9b5cff);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.brand h1 {
+    font-size: 19px;
+}
+
+.brand h1 span {
+    color: #8a9fff;
+}
+
+.brand p {
+    margin-top: 4px;
+    color: #929db5;
+    font-size: 11px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-label {
+    margin-right: 8px;
+    color: #72dfad;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.top-actions button {
+    padding: 10px 15px;
+    border: 1px solid rgba(144, 164, 220, .2);
+    border-radius: 9px;
+    background: rgba(7, 13, 27, .7);
+    color: #eaf0ff;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.top-actions button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.top-actions .logout-btn {
+    border-color: rgba(255, 120, 120, .25);
+    color: #ff9999;
+}
+
+.dashboard {
+    width: min(1440px, 92%);
+    margin: 35px auto 60px;
+}
+
+.welcome {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.welcome p {
+    color: #929db5;
+    font-size: 13px;
+}
+
+.welcome .last-updated {
+    font-size: 11px;
+}
+
+.dashboard-message {
+    min-height: 20px;
+    margin-bottom: 12px;
+    color: #ff9999;
+    font-size: 13px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    min-height: 112px;
+    padding: 21px;
+    border: 1px solid rgba(144, 164, 220, .14);
+    border-radius: 16px;
+    background: rgba(17, 25, 44, .88);
+}
+
+.stat-card p {
+    color: #929db5;
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+
+.stat-card h3 {
+    font-size: 27px;
+    overflow-wrap: anywhere;
+}
+
+.revenue-card {
+    border-color: rgba(91, 211, 157, .24);
+    background: linear-gradient(135deg, rgba(22, 66, 61, .5), rgba(17, 25, 44, .9));
+}
+
+.revenue-card h3 {
+    color: #72dfad;
+}
+
+.panel {
+    margin-bottom: 25px;
+    padding: 24px;
+    border: 1px solid rgba(144, 164, 220, .14);
+    border-radius: 17px;
+    background: rgba(17, 25, 44, .88);
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.panel-heading h2 {
+    font-size: 19px;
+    margin-bottom: 6px;
+}
+
+.panel-heading p {
+    color: #929db5;
+    font-size: 12px;
+}
+
+.count-badge {
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: rgba(85, 120, 255, .12);
+    color: #a8b8ff;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    padding: 13px 12px;
+    color: #929db5;
+    font-size: 11px;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(144, 164, 220, .15);
+}
+
+td {
+    padding: 15px 12px;
+    border-bottom: 1px solid rgba(144, 164, 220, .09);
+    color: #dce4f7;
+    font-size: 12px;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.empty {
+    padding: 25px;
+    text-align: center;
+    color: #929db5;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    background: rgba(144, 164, 220, .12);
+    color: #c4cde1;
+    font-size: 10px;
+}
+
+.status-pending {
+    background: rgba(255, 190, 80, .12);
+    color: #ffc66d;
+}
+
+.status-in-progress {
+    background: rgba(120, 140, 255, .15);
+    color: #aab7ff;
+}
+
+.status-completed,
+.status-paid {
+    background: rgba(75, 210, 150, .12);
+    color: #72dfad;
+}
+
+.status-failed,
+.status-unpaid {
+    background: rgba(255, 120, 120, .12);
+    color: #ff9999;
+}
+
+.data-note {
+    color: #68748e;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+@media (max-width: 1000px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .topbar {
+        padding: 13px 4%;
+        align-items: flex-start;
+    }
+
+    .top-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .admin-label {
+        display: none;
+    }
+
+    .top-actions button {
+        padding: 9px 11px;
+        font-size: 11px;
+    }
+
+    .dashboard {
+        width: 92%;
+        margin-top: 25px;
+    }
+
+    .welcome {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .welcome h2 {
+        font-size: 23px;
+    }
+
+    .stats-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        min-height: 100px;
+        padding: 15px;
+    }
+
+    .stat-card h3 {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 17px 13px;
+    }
+
+    .panel-heading h2 {
+        font-size: 17px;
+    }
+}
+
+/* WEBSITE REQUEST STATUS EDITOR */
+.status-editor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 190px;
+}
+
+.status-select {
+    min-width: 125px;
+    padding: 9px 10px;
+    border: 1px solid #d5dbe5;
+    border-radius: 7px;
+    background: #fff;
+    color: #263247;
+    font-size: 13px;
+    outline: none;
+}
+
+.status-select:focus {
+    border-color: #3978e8;
+    box-shadow: 0 0 0 3px rgba(57, 120, 232, 0.12);
+}
+
+.save-status-btn {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.save-status-btn:hover {
+    background: #1d4ed8;
+}
+
+.save-status-btn:disabled,
+.status-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

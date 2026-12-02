@@ -127,6 +127,24 @@ async function set(collection, docId, data) {
     );
 }
 
+async function create(collection, docId, data) {
+    const fields = {};
+
+    for (const [key, value] of Object.entries(data)) {
+        fields[key] = encodeValue(value);
+    }
+
+    const url =
+        `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}` +
+        `/databases/${DATABASE_ID}/documents/${collection}?documentId=${encodeURIComponent(docId)}`;
+
+    return request(
+        "POST",
+        url,
+        { fields }
+    );
+}
+
 async function update(collection, docId, data) {
     const existing = await get(collection, docId);
 
@@ -188,10 +206,62 @@ async function findByField(collection, field, value) {
     };
 }
 
+
+async function findAllByField(collection, field, value) {
+    const url =
+        `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}` +
+        `/databases/${DATABASE_ID}/documents:runQuery`;
+
+    const response = await request("POST", url, {
+        structuredQuery: {
+            from: [{ collectionId: collection }],
+            where: {
+                fieldFilter: {
+                    field: { fieldPath: field },
+                    op: "EQUAL",
+                    value: encodeValue(value)
+                }
+            }
+        }
+    });
+
+    return (response || [])
+        .filter(item => item.document)
+        .map(item => ({
+            id: item.document.name.split("/").pop(),
+            data: decodeFields(item.document.fields || {})
+        }));
+}
+
+
+async function findAll(collection, pageSize = 100) {
+    const safePageSize = Math.max(1, Math.min(Number(pageSize) || 100, 100));
+    const url =
+        `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}` +
+        `/databases/${DATABASE_ID}/documents:runQuery`;
+
+    const response = await request("POST", url, {
+        structuredQuery: {
+            from: [{ collectionId: collection }],
+            limit: safePageSize
+        }
+    });
+
+    return (response || [])
+        .filter(item => item.document)
+        .map(item => ({
+            id: item.document.name.split("/").pop(),
+            data: decodeFields(item.document.fields || {})
+        }));
+}
+
 module.exports = {
     get,
     set,
+    create,
     update,
     remove,
-    findByField
+    findByField,
+    findAllByField,
+    findAll
 };

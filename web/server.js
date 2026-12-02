@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const { rateLimit } = require("express-rate-limit");
 const admin = require("firebase-admin");
+const websiteStudioFirestoreREST = require("./website-studio-firestore-rest");
 const OpenAI = require("openai");
 const multer = require("multer");
 const sharp = require("sharp");
@@ -500,6 +501,103 @@ try {
     console.error("Website Studio Firebase Admin initialization FAILED:", error.message);
 
 }
+// ======================================================
+// WEBSITE STUDIO OWNER ADMIN — STRICT AUTHORIZATION
+// ======================================================
+
+const WEBSITE_STUDIO_ADMIN_EMAIL =
+    String(process.env.WEBSITE_STUDIO_ADMIN_EMAIL || "").trim().toLowerCase();
+
+const WEBSITE_STUDIO_ADMIN_UID =
+    String(process.env.WEBSITE_STUDIO_ADMIN_UID || "").trim();
+
+const WEBSITE_STUDIO_ADMIN_CONFIGURED =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(WEBSITE_STUDIO_ADMIN_EMAIL) &&
+    /^[A-Za-z0-9_-]{20,128}$/.test(WEBSITE_STUDIO_ADMIN_UID);
+
+if (WEBSITE_STUDIO_ADMIN_CONFIGURED) {
+    console.log("Website Studio owner admin configuration validated.");
+} else {
+    console.warn("Website Studio owner admin is DISABLED: configuration missing or invalid.");
+}
+
+async function requireWebsiteStudioAdmin(req, res, next) {
+    try {
+        // Fail closed if owner credentials/config are missing
+        if (
+            !websiteStudioAuth ||
+            !WEBSITE_STUDIO_ADMIN_CONFIGURED
+        ) {
+            return res.status(503).json({
+                success: false,
+                message: "Admin authorization is not configured."
+            });
+        }
+
+        const authHeader = req.headers.authorization || "";
+        const token = authHeader.startsWith("Bearer ")
+            ? authHeader.slice(7).trim()
+            : "";
+
+        if (!token) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication required."
+            });
+        }
+
+        // Verify token and check revocation
+        const decoded = await websiteStudioAuth.verifyIdToken(token, true);
+
+        // UID allowlist is the primary identity restriction
+        console.log("OWNER ADMIN UID MATCH:", decoded.uid === WEBSITE_STUDIO_ADMIN_UID);
+
+        if (decoded.uid !== WEBSITE_STUDIO_ADMIN_UID) {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied."
+            });
+        }
+
+        const adminUser = await websiteStudioAuth.getUser(decoded.uid);
+
+        // Verify account state and email against server configuration
+        console.log("OWNER ADMIN ACCOUNT CHECK:", {
+            enabled: !adminUser.disabled,
+            uidMatch: adminUser.uid === WEBSITE_STUDIO_ADMIN_UID,
+            emailMatch: String(adminUser.email || "").trim().toLowerCase() === WEBSITE_STUDIO_ADMIN_EMAIL,
+            emailVerified: adminUser.emailVerified === true
+        });
+
+        if (
+            adminUser.disabled ||
+            adminUser.uid !== WEBSITE_STUDIO_ADMIN_UID ||
+            String(adminUser.email || "").trim().toLowerCase() !== WEBSITE_STUDIO_ADMIN_EMAIL ||
+            adminUser.emailVerified !== true
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied."
+            });
+        }
+
+        req.websiteStudioAdmin = {
+            uid: adminUser.uid,
+            email: adminUser.email
+        };
+
+        return next();
+
+    } catch (error) {
+        console.error("Website Studio admin authorization failed:", error.code || error.message);
+
+        return res.status(401).json({
+            success: false,
+            message: "Admin authentication failed."
+        });
+    }
+}
+
 // RESEND EMAIL API
 // ======================================================
 
@@ -709,13 +807,13 @@ async function sendWebsiteOTP(email, name, otp) {
     });
 }
 
-// SIGNUP
+// SIGNUP — OTP ONLY, NO FIREBASE ACCOUNT YET
 app.post(
     "/api/website-studio/signup",
     websiteSignupLimiter,
     async (req, res) => {
         try {
-            if (!websiteStudioAuth || !websiteStudioDb) {
+            if (!websiteStudioAuth || !websiteStudioFirestoreREST) {
                 return res.status(503).json({
                     message: "Website Studio service is unavailable."
                 });
@@ -764,54 +862,80 @@ app.post(
                 });
             }
 
-            let userRecord;
-
             try {
-                userRecord = await websiteStudioAuth.createUser({
-                    email,
-                    password,
-                    displayName: name,
-                    emailVerified: false
+                await websiteStudioAuth.getUserByEmail(email);
+                return res.status(409).json({
+                    message: "This email is already registered. Please login or reset your password."
                 });
             } catch (error) {
-                if (error.code === "auth/email-already-exists") {
-                    return res.status(409).json({
-                        message: "This email is already registered. Please login or reset your password."
-                    });
+                if (error.code !== "auth/user-not-found") {
+                    throw error;
                 }
-                throw error;
+            }
+
+            const pendingId = crypto
+                .createHash("sha256")
+                .update(email)
+                .digest("hex");
+
+            const existing = await websiteStudioFirestoreREST.get(
+                WEBSITE_OTP_COLLECTION,
+                pendingId
+            );
+
+            const now = Date.now();
+
+            if (existing.exists && existing.data.lockedUntil > now) {
+                return res.status(429).json({
+                    message: "OTP verification is locked. Please wait before trying again."
+                });
+            }
+
+            if (existing.exists && existing.data.lastSentAt &&
+                now - existing.data.lastSentAt < 60000) {
+                return res.status(429).json({
+                    message: "Please wait 60 seconds before requesting another OTP."
+                });
             }
 
             const otp = generateWebsiteOTP();
             const otpHash = await bcrypt.hash(otp, 10);
+            const passwordHash = await bcrypt.hash(password, 10);
 
-            const pendingRef = websiteStudioDb
-                .collection(WEBSITE_OTP_COLLECTION)
-                .doc(userRecord.uid);
-
-            await pendingRef.set({
-                uid: userRecord.uid,
+            const pendingData = {
                 name,
                 mobile,
                 email,
+                passwordHash,
                 privacyAccepted,
                 termsAccepted,
                 privacyPolicyVersion: "2026-11-30",
                 termsVersion: "2026-11-30",
-                consentAcceptedAt: admin.firestore.FieldValue.serverTimestamp(),
+                consentAcceptedAt: now,
                 otpHash,
                 attempts: 0,
-                resendCount: 0,
-                createdAt: admin.firestore.FieldValue.serverTimestamp(),
-                lastSentAt: Date.now(),
-                expiresAt: Date.now() + 5 * 60 * 1000
-            });
+                resendCount: existing.exists ? (existing.data.resendCount || 0) : 0,
+                createdAt: existing.exists ? existing.data.createdAt : now,
+                lastSentAt: now,
+                expiresAt: now + 5 * 60 * 1000,
+                lockedUntil: 0,
+                verified: false
+            };
+
+            await websiteStudioFirestoreREST.set(
+                WEBSITE_OTP_COLLECTION,
+                pendingId,
+                pendingData
+            );
 
             try {
                 await sendWebsiteOTP(email, name, otp);
             } catch (emailError) {
-                await pendingRef.delete().catch(() => {});
-                await websiteStudioAuth.deleteUser(userRecord.uid).catch(() => {});
+                await websiteStudioFirestoreREST.remove(
+                    WEBSITE_OTP_COLLECTION,
+                    pendingId
+                ).catch(() => {});
+
                 console.error("Website Studio OTP email failed:", emailError.message);
                 return res.status(502).json({
                     message: "OTP email could not be sent. Please try again."
@@ -819,7 +943,7 @@ app.post(
             }
 
             return res.status(200).json({
-                message: "OTP sent to your email. Please verify to activate your account."
+                message: "OTP sent to your email. Please verify to continue."
             });
 
         } catch (error) {
@@ -830,6 +954,378 @@ app.post(
         }
     }
 );
+
+
+// WEBSITE STUDIO - DIRECT REQUEST DISABLED (PAYMENT REQUIRED)
+app.post("/api/website-studio/website-requests", (req, res) => {
+    return res.status(403).json({
+        success: false,
+        message: "Payment is required before submitting a website request. Please use the Website Studio checkout."
+    });
+});
+
+
+// GET CUSTOMER WEBSITE REQUESTS
+app.get("/api/website-studio/website-requests", async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization || "";
+        const token = authHeader.startsWith("Bearer ")
+            ? authHeader.slice(7)
+            : null;
+
+        if (!token || !websiteStudioAuth) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication required."
+            });
+        }
+
+        const decodedToken = await websiteStudioAuth.verifyIdToken(token);
+        const user = await websiteStudioAuth.getUser(decodedToken.uid);
+
+        const requests = await websiteStudioFirestoreREST.findAllByField(
+            "websiteStudioWebsiteRequests",
+            "userUid",
+            user.uid
+        );
+
+        const safeRequests = (requests || [])
+            .map(item => ({
+                requestId: item.data.requestId || item.id,
+                brandName: item.data.brandName || "",
+                websiteType: item.data.websiteType || "",
+                status: item.data.status || "Pending",
+                createdAt: item.data.createdAt || 0,
+                updatedAt: item.data.updatedAt || 0
+            }))
+            .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+
+        return res.json({
+            success: true,
+            requests: safeRequests
+        });
+
+    } catch (error) {
+        console.error("Website requests fetch error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch website requests."
+        });
+    }
+});
+
+
+// WEBSITE STUDIO ONE-TIME PAYMENT
+const WEBSITE_STUDIO_PACKAGES = {
+    basic: {
+        name: "Basic Website",
+        amount: 8000
+    },
+    premium: {
+        name: "Premium Website",
+        amount: 12000
+    }
+};
+
+app.post("/api/website-studio/create-payment-order", async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization || "";
+        const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+
+        if (!token || !websiteStudioAuth || !razorpay) {
+            return res.status(401).json({ success: false, message: "Authentication or payment setup unavailable." });
+        }
+
+        const decoded = await websiteStudioAuth.verifyIdToken(token);
+        const user = await websiteStudioAuth.getUser(decoded.uid);
+
+        const { packageId, brandName, websiteType, mobile, details } = req.body || {};
+        const selectedPackage = WEBSITE_STUDIO_PACKAGES[packageId];
+
+        if (!selectedPackage) {
+            return res.status(400).json({ success: false, message: "Please select a valid website package." });
+        }
+
+        const allowedTypes = [
+            "Restaurant / Cafe",
+            "Medical Store Management",
+            "Grocery Shop",
+            "Business Website",
+            "Personal / Portfolio Website",
+            "E-commerce Website",
+            "Other"
+        ];
+
+        if (
+            typeof brandName !== "string" || !brandName.trim() || brandName.trim().length > 100 ||
+            !allowedTypes.includes(websiteType) ||
+            typeof mobile !== "string" || !/^[0-9+()\-\s]{8,20}$/.test(mobile.trim()) ||
+            typeof details !== "string" || details.length > 1500
+        ) {
+            return res.status(400).json({ success: false, message: "Please provide valid website request details." });
+        }
+
+        const order = await razorpay.orders.create({
+            amount: selectedPackage.amount * 100,
+            currency: "INR",
+            receipt: `ws_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`,
+            notes: {
+                purpose: "Website Studio request fee",
+                userUid: user.uid
+            }
+        });
+
+        // Store request details server-side until payment verification
+        const pendingNow = Date.now();
+
+        await websiteStudioFirestoreREST.set(
+            "websiteStudioPendingWebsiteRequests",
+            order.id,
+            {
+                orderId: order.id,
+                userUid: user.uid,
+                userName: user.displayName || "",
+                userEmail: user.email || "",
+                brandName: brandName.trim(),
+                websiteType,
+                mobile: mobile.trim(),
+                details: details.trim(),
+                packageId,
+                packageName: selectedPackage.name,
+                amount: selectedPackage.amount,
+                currency: "INR",
+                status: "Created",
+                createdAt: pendingNow,
+                updatedAt: pendingNow
+            }
+        );
+
+        return res.json({
+            success: true,
+            orderId: order.id,
+            amount: order.amount,
+            currency: order.currency,
+            keyId: RAZORPAY_KEY_ID,
+            customer: {
+                name: user.displayName || "",
+                email: user.email || "",
+                contact: mobile.trim()
+            }
+        });
+    } catch (error) {
+        console.error("Website Studio payment order error:", error);
+        return res.status(500).json({ success: false, message: "Unable to start payment." });
+    }
+});
+
+app.post("/api/website-studio/verify-payment", async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization || "";
+        const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+
+        if (!token || !websiteStudioAuth || !razorpay || !RAZORPAY_KEY_SECRET) {
+            return res.status(401).json({ success: false, message: "Authentication or payment verification unavailable." });
+        }
+
+        const decoded = await websiteStudioAuth.verifyIdToken(token);
+        const user = await websiteStudioAuth.getUser(decoded.uid);
+
+        const {
+            razorpay_order_id,
+            razorpay_payment_id,
+            razorpay_signature,
+            termsAccepted,
+            termsVersion,
+            termsAcceptedAt
+        } = req.body || {};
+
+        if (
+            termsAccepted !== true ||
+            termsVersion !== "website-studio-terms-2026-12-01" ||
+            typeof termsAcceptedAt !== "string" ||
+            !Number.isFinite(Date.parse(termsAcceptedAt))
+        ) {
+            return res.status(400).json({ success: false, message: "Terms & Conditions acceptance is required." });
+        }
+
+        if (
+            typeof razorpay_order_id !== "string" ||
+            typeof razorpay_payment_id !== "string" ||
+            typeof razorpay_signature !== "string" ||
+            !razorpay_order_id ||
+            !razorpay_payment_id ||
+            !razorpay_signature
+        ) {
+            return res.status(400).json({ success: false, message: "Invalid payment response." });
+        }
+
+        // Load original request details saved server-side at order creation
+        const pendingResult = await websiteStudioFirestoreREST.get(
+            "websiteStudioPendingWebsiteRequests",
+            razorpay_order_id
+        );
+
+        if (
+            !pendingResult.exists ||
+            pendingResult.data.userUid !== user.uid ||
+            !["Created", "Paid"].includes(pendingResult.data.status) ||
+            pendingResult.data.amount !== WEBSITE_STUDIO_PACKAGES[pendingResult.data.packageId]?.amount ||
+            pendingResult.data.currency !== "INR"
+        ) {
+            return res.status(403).json({ success: false, message: "Payment order is invalid or unavailable." });
+        }
+
+        const pendingRequest = pendingResult.data;
+        const selectedPackage = WEBSITE_STUDIO_PACKAGES[pendingRequest.packageId];
+
+        if (!selectedPackage || pendingRequest.packageName !== selectedPackage.name) {
+            return res.status(400).json({ success: false, message: "Website package verification failed." });
+        }
+
+        // Verify the Razorpay order
+        const razorpayOrder = await razorpay.orders.fetch(razorpay_order_id);
+
+        if (
+            razorpayOrder.id !== razorpay_order_id ||
+            razorpayOrder.amount !== selectedPackage.amount * 100 ||
+            razorpayOrder.currency !== "INR" ||
+            razorpayOrder.notes?.userUid !== user.uid
+        ) {
+            return res.status(400).json({ success: false, message: "Payment order verification failed." });
+        }
+
+        // Verify payment signature
+        const expectedSignature = require("crypto")
+            .createHmac("sha256", RAZORPAY_KEY_SECRET)
+            .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+            .digest("hex");
+
+        const signatureBuffer = Buffer.from(expectedSignature);
+        const providedBuffer = Buffer.from(razorpay_signature);
+
+        if (
+            signatureBuffer.length !== providedBuffer.length ||
+            !require("crypto").timingSafeEqual(signatureBuffer, providedBuffer)
+        ) {
+            return res.status(400).json({ success: false, message: "Payment signature verification failed." });
+        }
+
+        // Confirm the payment is actually captured for this order
+        const payment = await razorpay.payments.fetch(razorpay_payment_id);
+
+        if (
+            payment.order_id !== razorpay_order_id ||
+            payment.status !== "captured" ||
+            payment.amount !== selectedPackage.amount * 100 ||
+            payment.currency !== "INR"
+        ) {
+            return res.status(400).json({ success: false, message: "Payment is not confirmed or amount is incorrect." });
+        }
+
+        // Deterministic request ID: one payment can only map to one request ID
+        const paymentHash = require("crypto")
+            .createHash("sha256")
+            .update(razorpay_payment_id)
+            .digest("hex")
+            .slice(0, 24)
+            .toUpperCase();
+
+        const requestId = `WS-${paymentHash}`;
+        const now = Date.now();
+
+        const requestData = {
+            requestId,
+            userUid: user.uid,
+            userName: pendingRequest.userName || user.displayName || "",
+            userEmail: pendingRequest.userEmail || user.email || "",
+            brandName: pendingRequest.brandName,
+            websiteType: pendingRequest.websiteType,
+            mobile: pendingRequest.mobile,
+            details: pendingRequest.details,
+            packageId: pendingRequest.packageId,
+            packageName: selectedPackage.name,
+            status: "Pending",
+            paymentId: razorpay_payment_id,
+            paymentOrderId: razorpay_order_id,
+            paymentAmount: selectedPackage.amount,
+            paymentStatus: "Paid",
+            termsAccepted: true,
+            termsVersion: "website-studio-terms-2026-12-01",
+            termsAcceptedAt: Date.parse(termsAcceptedAt),
+            createdAt: now,
+            updatedAt: now
+        };
+
+        // Create-only write prevents a duplicate request. On retry/race, recover
+        // the existing request instead of overwriting its status or other fields.
+        let existingRequest = await websiteStudioFirestoreREST.get(
+            "websiteStudioWebsiteRequests",
+            requestId
+        );
+
+        if (!existingRequest.exists) {
+            try {
+                await websiteStudioFirestoreREST.create(
+                    "websiteStudioWebsiteRequests",
+                    requestId,
+                    requestData
+                );
+            } catch (createError) {
+                if (createError.response?.status !== 409) {
+                    throw createError;
+                }
+            }
+
+            existingRequest = await websiteStudioFirestoreREST.get(
+                "websiteStudioWebsiteRequests",
+                requestId
+            );
+        }
+
+        if (
+            !existingRequest.exists ||
+            existingRequest.data.userUid !== user.uid ||
+            existingRequest.data.paymentId !== razorpay_payment_id ||
+            existingRequest.data.paymentOrderId !== razorpay_order_id
+        ) {
+            return res.status(409).json({
+                success: false,
+                message: "Payment request conflict. Please contact support."
+            });
+        }
+
+        // Reconcile the pending order even if the request was recovered on retry
+        if (
+            pendingRequest.status !== "Paid" ||
+            pendingRequest.requestId !== requestId ||
+            pendingRequest.paymentId !== razorpay_payment_id
+        ) {
+            await websiteStudioFirestoreREST.update(
+                "websiteStudioPendingWebsiteRequests",
+                razorpay_order_id,
+                {
+                    status: "Paid",
+                    paymentId: razorpay_payment_id,
+                    requestId,
+                    updatedAt: now
+                }
+            );
+        }
+
+        return res.json({
+            success: true,
+            requestId,
+            status: existingRequest.data.status || "Pending",
+            message: "Payment verified and website request confirmed."
+        });
+    } catch (error) {
+        console.error("Website Studio payment verification error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Payment verification failed. If money was deducted, contact support."
+        });
+    }
+});
 
 // PASSWORD RESET OTP REQUEST
 app.post(
@@ -921,101 +1417,13 @@ app.post(
     }
 );
 
-// VERIFY OTP AND RESET PASSWORD
-app.post(
-    "/api/website-studio/password-reset/confirm",
-    websitePasswordResetLimiter,
-    async (req, res) => {
-        try {
-            if (!websiteStudioAuth || !websiteStudioDb) {
-                return res.status(503).json({
-                    message: "Password reset service is unavailable."
-                });
-            }
-
-            const email = normalizeWebsiteEmail(req.body.email);
-            const otp = String(req.body.otp || "").trim();
-            const newPassword = String(req.body.newPassword || "");
-
-            if (!email || !/^\d{6}$/.test(otp)) {
-                return res.status(400).json({
-                    message: "Enter your email and valid 6-digit OTP."
-                });
-            }
-
-            if (newPassword.length < 8) {
-                return res.status(400).json({
-                    message: "Password must be at least 8 characters."
-                });
-            }
-
-            const matches = await websiteStudioDb
-                .collection(WEBSITE_PASSWORD_RESET_COLLECTION)
-                .where("email", "==", email)
-                .limit(1)
-                .get();
-
-            if (matches.empty) {
-                return res.status(400).json({
-                    message: "Reset request invalid or expired. Request a new OTP."
-                });
-            }
-
-            const resetDoc = matches.docs[0];
-            const resetData = resetDoc.data();
-
-            if (Date.now() > resetData.expiresAt) {
-                await resetDoc.ref.delete();
-                return res.status(400).json({
-                    message: "OTP expired. Request a new one."
-                });
-            }
-
-            if ((resetData.attempts || 0) >= 5) {
-                await resetDoc.ref.delete();
-                return res.status(429).json({
-                    message: "Too many incorrect attempts. Request a new OTP."
-                });
-            }
-
-            const validOTP = await bcrypt.compare(otp, resetData.otpHash);
-
-            if (!validOTP) {
-                await resetDoc.ref.update({
-                    attempts: admin.firestore.FieldValue.increment(1)
-                });
-
-                return res.status(400).json({
-                    message: "Incorrect OTP."
-                });
-            }
-
-            await websiteStudioAuth.updateUser(resetData.uid, {
-                password: newPassword
-            });
-
-            await resetDoc.ref.delete();
-
-            return res.status(200).json({
-                message: "Password updated successfully. You can now login."
-            });
-
-        } catch (error) {
-            console.error("Website Studio password reset error:", error.message);
-            return res.status(500).json({
-                message: "Unable to reset password. Please try again."
-            });
-        }
-    }
-);
-
 // VERIFY OTP
 app.post(
     "/api/website-studio/verify-otp",
     websiteVerifyLimiter,
     async (req, res) => {
         try {
-            if (!websiteStudioAuth || !websiteStudioDb) {
+            if (!websiteStudioFirestoreREST) {
                 return res.status(503).json({
                     message: "Website Studio service is unavailable."
                 });
@@ -1030,80 +1438,217 @@ app.post(
                 });
             }
 
-            const matches = await websiteStudioDb
-                .collection(WEBSITE_OTP_COLLECTION)
-                .where("email", "==", email)
-                .limit(1)
-                .get();
+            const pendingId = crypto
+                .createHash("sha256")
+                .update(email)
+                .digest("hex");
 
-            if (matches.empty) {
+            const result = await websiteStudioFirestoreREST.get(
+                WEBSITE_OTP_COLLECTION,
+                pendingId
+            );
+
+            if (!result.exists) {
                 return res.status(400).json({
                     message: "OTP request not found. Please sign up again."
                 });
             }
 
-            const pendingDoc = matches.docs[0];
-            const pending = pendingDoc.data();
+            const pending = result.data;
+            const now = Date.now();
 
-            if (Date.now() > pending.expiresAt) {
-                await pendingDoc.ref.delete();
-                await websiteStudioAuth.deleteUser(pending.uid).catch(() => {});
-                return res.status(400).json({
-                    message: "OTP expired. Please sign up again."
+            if (pending.verified) {
+                return res.status(200).json({
+                    message: "Email already verified. You can create your account."
                 });
             }
 
-            if (pending.attempts >= 5) {
-                await pendingDoc.ref.delete();
-                await websiteStudioAuth.deleteUser(pending.uid).catch(() => {});
+            if (pending.lockedUntil && now < pending.lockedUntil) {
+                const remaining = Math.ceil((pending.lockedUntil - now) / 1000);
                 return res.status(429).json({
-                    message: "Too many incorrect attempts. Please sign up again."
+                    message: `Verification locked. Try again in ${remaining} seconds.`
+                });
+            }
+
+            if (now > pending.expiresAt) {
+                await websiteStudioFirestoreREST.remove(
+                    WEBSITE_OTP_COLLECTION,
+                    pendingId
+                );
+                return res.status(400).json({
+                    message: "OTP expired. Please request a new OTP."
+                });
+            }
+
+            if (!pending.otpHash) {
+                return res.status(400).json({
+                    message: "OTP is no longer valid. Please request a new OTP."
                 });
             }
 
             const validOTP = await bcrypt.compare(otp, pending.otpHash);
 
             if (!validOTP) {
-                await pendingDoc.ref.update({
-                    attempts: admin.firestore.FieldValue.increment(1)
-                });
+                const attempts = (pending.attempts || 0) + 1;
+
+                if (attempts >= 3) {
+                    await websiteStudioFirestoreREST.update(
+                        WEBSITE_OTP_COLLECTION,
+                        pendingId,
+                        {
+                            attempts,
+                            otpHash: "",
+                            lockedUntil: now + 2 * 60 * 1000
+                        }
+                    );
+
+                    return res.status(429).json({
+                        message: "3 incorrect attempts. Verification locked for 2 minutes. Request a new OTP after lock expires."
+                    });
+                }
+
+                await websiteStudioFirestoreREST.update(
+                    WEBSITE_OTP_COLLECTION,
+                    pendingId,
+                    { attempts }
+                );
 
                 return res.status(400).json({
-                    message: "Incorrect OTP."
+                    message: `Incorrect OTP. ${3 - attempts} attempts remaining.`
                 });
             }
 
-            await websiteStudioAuth.updateUser(pending.uid, {
-                emailVerified: true
-            });
-
-            await websiteStudioDb
-                .collection(WEBSITE_USERS_COLLECTION)
-                .doc(pending.uid)
-                .set({
-                    uid: pending.uid,
-                    name: pending.name,
-                    mobile: pending.mobile,
-                    email: pending.email,
-                    emailVerified: true,
-                    privacyAccepted: pending.privacyAccepted,
-                    termsAccepted: pending.termsAccepted,
-                    privacyPolicyVersion: pending.privacyPolicyVersion,
-                    termsVersion: pending.termsVersion,
-                    consentAcceptedAt: pending.consentAcceptedAt,
-                    createdAt: admin.firestore.FieldValue.serverTimestamp()
-                });
-
-            await pendingDoc.ref.delete();
+            await websiteStudioFirestoreREST.update(
+                WEBSITE_OTP_COLLECTION,
+                pendingId,
+                {
+                    verified: true,
+                    verifiedAt: now,
+                    otpHash: "",
+                    attempts: 0,
+                    lockedUntil: 0
+                }
+            );
 
             return res.status(200).json({
-                message: "Email verified successfully. Your account is activated."
+                message: "Email verified successfully. You can now create your account."
             });
 
         } catch (error) {
             console.error("Website Studio OTP verification error:", error.message);
             return res.status(500).json({
-                message: "Verification failed. Please try again."
+                message: "Unable to verify OTP. Please try again."
+            });
+        }
+    }
+);
+
+// CREATE ACCOUNT — AFTER OTP VERIFICATION
+app.post(
+    "/api/website-studio/create-account",
+    websiteSignupLimiter,
+    async (req, res) => {
+        try {
+            if (!websiteStudioAuth || !websiteStudioFirestoreREST) {
+                return res.status(503).json({
+                    message: "Website Studio service is unavailable."
+                });
+            }
+
+            const email = normalizeWebsiteEmail(req.body.email);
+            const password = String(req.body.password || "");
+
+            if (!email || !password) {
+                return res.status(400).json({
+                    message: "Email and password are required."
+                });
+            }
+
+            const pendingId = crypto
+                .createHash("sha256")
+                .update(email)
+                .digest("hex");
+
+            const result = await websiteStudioFirestoreREST.get(
+                WEBSITE_OTP_COLLECTION,
+                pendingId
+            );
+
+            if (!result.exists || !result.data.verified) {
+                return res.status(403).json({
+                    message: "Please verify your email OTP before creating your account."
+                });
+            }
+
+            const pending = result.data;
+
+            const passwordMatches = await bcrypt.compare(
+                password,
+                pending.passwordHash
+            );
+
+            if (!passwordMatches) {
+                return res.status(400).json({
+                    message: "Password does not match signup details. Please enter your original password."
+                });
+            }
+
+            try {
+                await websiteStudioAuth.getUserByEmail(email);
+
+                return res.status(409).json({
+                    message: "An account with this email already exists. Please login."
+                });
+            } catch (error) {
+                if (error.code !== "auth/user-not-found") {
+                    throw error;
+                }
+            }
+
+            const userRecord = await websiteStudioAuth.createUser({
+                email,
+                password,
+                displayName: pending.name,
+                emailVerified: true
+            });
+
+            try {
+                await websiteStudioFirestoreREST.set(
+                    WEBSITE_USERS_COLLECTION,
+                    userRecord.uid,
+                    {
+                        uid: userRecord.uid,
+                        name: pending.name,
+                        mobile: pending.mobile,
+                        email,
+                        emailVerified: true,
+                        privacyAccepted: pending.privacyAccepted,
+                        termsAccepted: pending.termsAccepted,
+                        privacyPolicyVersion: pending.privacyPolicyVersion,
+                        termsVersion: pending.termsVersion,
+                        consentAcceptedAt: pending.consentAcceptedAt,
+                        createdAt: Date.now()
+                    }
+                );
+            } catch (profileError) {
+                await websiteStudioAuth.deleteUser(userRecord.uid).catch(() => {});
+                throw profileError;
+            }
+
+            await websiteStudioFirestoreREST.remove(
+                WEBSITE_OTP_COLLECTION,
+                pendingId
+            );
+
+            return res.status(201).json({
+                message: "Account created successfully.",
+                uid: userRecord.uid
+            });
+
+        } catch (error) {
+            console.error("Website Studio create account error:", error.message);
+            return res.status(500).json({
+                message: "Unable to create account. Please try again."
             });
         }
     }
@@ -1115,15 +1660,9 @@ app.post(
     websiteResendLimiter,
     async (req, res) => {
         try {
-            if (!websiteStudioAuth || !websiteStudioDb) {
+            if (!websiteStudioFirestoreREST || !resendVerified) {
                 return res.status(503).json({
-                    message: "Website Studio service is unavailable."
-                });
-            }
-
-            if (!resendVerified) {
-                return res.status(503).json({
-                    message: "Email service is not configured."
+                    message: "Website Studio email service is unavailable."
                 });
             }
 
@@ -1131,57 +1670,75 @@ app.post(
 
             if (!email) {
                 return res.status(400).json({
-                    message: "Email is required."
+                    message: "Enter a valid email address."
                 });
             }
 
-            const matches = await websiteStudioDb
-                .collection(WEBSITE_OTP_COLLECTION)
-                .where("email", "==", email)
-                .limit(1)
-                .get();
+            const pendingId = crypto
+                .createHash("sha256")
+                .update(email)
+                .digest("hex");
 
-            if (matches.empty) {
+            const result = await websiteStudioFirestoreREST.get(
+                WEBSITE_OTP_COLLECTION,
+                pendingId
+            );
+
+            if (!result.exists) {
                 return res.status(404).json({
                     message: "Signup request not found. Please sign up again."
                 });
             }
 
-            const pendingDoc = matches.docs[0];
-            const pending = pendingDoc.data();
+            const pending = result.data;
+            const now = Date.now();
 
-            if (Date.now() > pending.expiresAt) {
-                await pendingDoc.ref.delete();
-                await websiteStudioAuth.deleteUser(pending.uid).catch(() => {});
+            if (pending.verified) {
                 return res.status(400).json({
-                    message: "OTP expired. Please sign up again."
+                    message: "Email is already verified. Please create your account."
                 });
             }
 
-            if (Date.now() - pending.lastSentAt < 60 * 1000) {
+            if (pending.lockedUntil && now < pending.lockedUntil) {
+                const remaining = Math.ceil((pending.lockedUntil - now) / 1000);
                 return res.status(429).json({
-                    message: "Please wait 60 seconds before requesting another OTP."
+                    message: `Please wait ${remaining} seconds before requesting a new OTP.`
                 });
             }
 
-            if ((pending.resendCount || 0) >= 4) {
+            if (pending.resendCount >= 4) {
                 return res.status(429).json({
-                    message: "Resend limit reached. Please sign up again later."
+                    message: "Maximum resend limit reached. Please start signup again later."
                 });
             }
 
-            const newOTP = generateWebsiteOTP();
-            const newHash = await bcrypt.hash(newOTP, 10);
+            if (pending.lastSentAt && now - pending.lastSentAt < 60000) {
+                const remaining = Math.ceil(
+                    (60000 - (now - pending.lastSentAt)) / 1000
+                );
+                return res.status(429).json({
+                    message: `Please wait ${remaining} seconds before resending OTP.`
+                });
+            }
 
-            await sendWebsiteOTP(email, pending.name, newOTP);
+            const otp = generateWebsiteOTP();
+            const otpHash = await bcrypt.hash(otp, 10);
 
-            await pendingDoc.ref.update({
-                otpHash: newHash,
-                attempts: 0,
-                resendCount: (pending.resendCount || 0) + 1,
-                lastSentAt: Date.now(),
-                expiresAt: Date.now() + 5 * 60 * 1000
-            });
+            await sendWebsiteOTP(email, pending.name, otp);
+
+            await websiteStudioFirestoreREST.update(
+                WEBSITE_OTP_COLLECTION,
+                pendingId,
+                {
+                    otpHash,
+                    attempts: 0,
+                    resendCount: (pending.resendCount || 0) + 1,
+                    lastSentAt: now,
+                    expiresAt: now + 5 * 60 * 1000,
+                    lockedUntil: 0,
+                    verified: false
+                }
+            );
 
             return res.status(200).json({
                 message: "A new OTP has been sent to your email."
@@ -1190,12 +1747,11 @@ app.post(
         } catch (error) {
             console.error("Website Studio resend OTP error:", error.message);
             return res.status(500).json({
-                message: "Could not resend OTP. Please try again."
+                message: "Unable to resend OTP. Please try again."
             });
         }
     }
 );
-
 
 // MEDZONEX PDF INVOICE HELPERS
 // ======================================================
@@ -7355,6 +7911,219 @@ app.post("/api/subscription/cancel", async (req, res) => {
 });
 
 // ======================================================
+// WEBSITE STUDIO OWNER ADMIN — READ-ONLY OVERVIEW API
+// ======================================================
+
+const websiteStudioAdminStatusLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
+const WEBSITE_STUDIO_ALLOWED_STATUSES = [
+    "Pending",
+    "In Review",
+    "In Progress",
+    "On Hold",
+    "Completed",
+    "Rejected"
+];
+
+app.post(
+    "/api/website-studio/admin/update-status",
+    websiteStudioAdminStatusLimiter,
+    requireWebsiteStudioAdmin,
+    async (req, res) => {
+        res.set("Cache-Control", "no-store");
+
+        try {
+            const { requestId, status } = req.body || {};
+
+            if (
+                typeof requestId !== "string" ||
+                requestId.length < 1 ||
+                requestId.length > 150 ||
+                requestId.trim() !== requestId ||
+                requestId.includes("/") ||
+                /[\u0000-\u001F\u007F]/.test(requestId) ||
+                typeof status !== "string" ||
+                !WEBSITE_STUDIO_ALLOWED_STATUSES.includes(status)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid request ID or status."
+                });
+            }
+
+            const existing = await websiteStudioFirestoreREST.get(
+                "websiteStudioWebsiteRequests",
+                requestId
+            );
+
+            if (!existing.exists || !existing.data.userUid) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Website request not found."
+                });
+            }
+
+            const now = Date.now();
+
+            await websiteStudioFirestoreREST.update(
+                "websiteStudioWebsiteRequests",
+                requestId,
+                {
+                    status,
+                    updatedAt: now,
+                    statusUpdatedBy: req.websiteStudioAdmin.uid
+                }
+            );
+
+            const verifiedRequest = await websiteStudioFirestoreREST.get(
+                "websiteStudioWebsiteRequests",
+                requestId
+            );
+
+            console.log(
+                "Website Studio status verification:",
+                requestId,
+                "requested:",
+                status,
+                "stored:",
+                verifiedRequest.data?.status || "MISSING"
+            );
+
+            if (!verifiedRequest.exists || verifiedRequest.data.status !== status) {
+                throw new Error("Firestore status verification failed.");
+            }
+
+            return res.json({
+                success: true,
+                requestId,
+                status: verifiedRequest.data.status,
+                updatedAt: verifiedRequest.data.updatedAt || now,
+                message: "Website request status updated and verified successfully."
+            });
+
+        } catch (error) {
+            console.error(
+                "Website Studio admin status update error:",
+                error.code || error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to update website request status."
+            });
+        }
+    }
+);
+
+const websiteStudioAdminOverviewLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
+app.get(
+    "/api/website-studio/admin/overview",
+    websiteStudioAdminOverviewLimiter,
+    requireWebsiteStudioAdmin,
+    async (req, res) => {
+        res.set("Cache-Control", "no-store");
+
+        try {
+            const [customers, requests, pendingOrders] = await Promise.all([
+                websiteStudioFirestoreREST.findAll("websiteStudioUsers", 100),
+                websiteStudioFirestoreREST.findAll("websiteStudioWebsiteRequests", 100),
+                websiteStudioFirestoreREST.findAll("websiteStudioPendingWebsiteRequests", 100)
+            ]);
+
+            const sortedRequests = requests
+                .map(item => ({ ...item.data, id: item.id }))
+                .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+
+            const sortedCustomers = customers
+                .map(item => ({ id: item.id, ...item.data }))
+                .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+
+            const paidRequests = sortedRequests.filter(
+                item => item.paymentStatus === "Paid"
+            );
+
+            const revenue = paidRequests.reduce(
+                (total, item) => total + Number(item.paymentAmount || 0),
+                0
+            );
+
+            const safeCustomers = sortedCustomers.map(item => ({
+                uid: item.uid || item.id,
+                name: item.name || "",
+                email: item.email || "",
+                mobile: item.mobile || "",
+                createdAt: item.createdAt || 0
+            }));
+
+            const safeRequests = sortedRequests.map(item => ({
+                requestId: item.id,
+                userUid: item.userUid || "",
+                userName: item.userName || "",
+                userEmail: item.userEmail || "",
+                brandName: item.brandName || "",
+                websiteType: item.websiteType || "",
+                mobile: item.mobile || "",
+                details: item.details || "",
+                packageName: item.packageName || "",
+                status: item.status || "Pending",
+                paymentId: item.paymentId || "",
+                paymentAmount: Number(item.paymentAmount || 0),
+                paymentStatus: item.paymentStatus || "",
+                createdAt: item.createdAt || 0,
+                updatedAt: item.updatedAt || 0
+            }));
+
+            return res.json({
+                success: true,
+                summary: {
+                    totalCustomers: customers.length,
+                    totalRequests: requests.length,
+                    pendingRequests: sortedRequests.filter(
+                        item => item.status === "Pending"
+                    ).length,
+                    inProgressProjects: sortedRequests.filter(
+                        item => item.status === "In Progress"
+                    ).length,
+                    completedProjects: sortedRequests.filter(
+                        item => item.status === "Completed"
+                    ).length,
+                    paidOrders: paidRequests.length,
+                    revenue
+                },
+                customers: safeCustomers,
+                requests: safeRequests,
+                pendingOrdersCount: pendingOrders.filter(
+                    item => item.data.status !== "Paid"
+                ).length,
+                dataLimit: 100,
+                note: "Overview currently reads up to 100 records per collection."
+            });
+
+        } catch (error) {
+            console.error(
+                "Website Studio admin overview error:",
+                error.code || error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to load admin overview."
+            });
+        }
+    }
+);
+
 // 404
 // ======================================================
 
@@ -7505,6 +8274,10 @@ async function reconcileUnmatchedRazorpayWebhooks() {
 // ======================================================
 // START SERVER
 // ======================================================
+
+
+// ======================================================
+
 
 app.listen(
     PORT,
