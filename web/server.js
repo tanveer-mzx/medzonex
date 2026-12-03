@@ -483,8 +483,37 @@ try {
 
     if (WEBSITE_STUDIO_PROJECT_ID) {
 
+        let websiteStudioCredential;
+
+        const mainClientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+        let mainPrivateKey = process.env.FIREBASE_PRIVATE_KEY;
+
+        if (mainClientEmail && mainPrivateKey) {
+            mainPrivateKey = mainPrivateKey.replace(/\\n/g, "\n");
+
+            websiteStudioCredential = admin.credential.cert({
+                projectId: process.env.FIREBASE_PROJECT_ID,
+                clientEmail: mainClientEmail,
+                privateKey: mainPrivateKey
+            });
+        } else if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+            const serviceAccount = JSON.parse(
+                process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+            );
+            if (serviceAccount.private_key) {
+                serviceAccount.private_key =
+                    serviceAccount.private_key.replace(/\\n/g, "\n");
+            }
+            websiteStudioCredential =
+                admin.credential.cert(serviceAccount);
+        } else {
+            const serviceAccount = require("./serviceAccountKey.json");
+            websiteStudioCredential =
+                admin.credential.cert(serviceAccount);
+        }
+
         websiteStudioApp = admin.initializeApp({
-            credential: admin.credential.applicationDefault(),
+            credential: websiteStudioCredential,
             projectId: WEBSITE_STUDIO_PROJECT_ID
         }, "WebsiteStudioAdmin");
 
