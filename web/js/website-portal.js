@@ -24,13 +24,21 @@ const forgotPasswordBtn = document.getElementById("portalForgotPassword");
 const resetSection = document.getElementById("portalResetSection");
 const resetEmail = document.getElementById("portalResetEmail");
 const resetOtpFields = document.getElementById("portalResetOtpFields");
+const resetPasswordFields = document.getElementById("portalResetPasswordFields");
 const resetOtp = document.getElementById("portalResetOtp");
 const resetNewPassword = document.getElementById("portalResetNewPassword");
 const resetConfirmPassword = document.getElementById("portalResetConfirmPassword");
 const resetSendOtpBtn = document.getElementById("portalResetSendOtpBtn");
+const resetVerifyOtpBtn = document.getElementById("portalResetVerifyOtpBtn");
+const resetResendOtpBtn = document.getElementById("portalResetResendOtpBtn");
 const resetPasswordBtn = document.getElementById("portalResetPasswordBtn");
 const resetBackBtn = document.getElementById("portalResetBackBtn");
 const resetMessage = document.getElementById("portalResetMessage");
+
+let resetResendInterval = null;
+let resetResendUntil = 0;
+
+
 
 const otpSection = document.getElementById("portalOtpSection");
 const otpInput = document.getElementById("portalSignupOtp");
@@ -437,11 +445,70 @@ loginForm?.addEventListener("submit", async (event) => {
 });
 
 /* CUSTOM PASSWORD RESET UI */
+
+function clearResetCountdown() {
+    if (resetResendInterval) {
+        clearInterval(resetResendInterval);
+        resetResendInterval = null;
+    }
+
+    resetResendUntil = 0;
+}
+
+function resetPasswordFlow() {
+    clearResetCountdown();
+
+    resetOtpFields.hidden = true;
+    resetPasswordFields.hidden = true;
+    resetSendOtpBtn.hidden = false;
+    resetSendOtpBtn.disabled = false;
+    resetSendOtpBtn.textContent = "Send OTP";
+
+    resetVerifyOtpBtn.disabled = false;
+    resetVerifyOtpBtn.textContent = "Verify OTP";
+
+    resetResendOtpBtn.hidden = true;
+    resetResendOtpBtn.disabled = true;
+    resetResendOtpBtn.textContent = "Resend OTP";
+
+    resetOtp.value = "";
+    resetNewPassword.value = "";
+    resetConfirmPassword.value = "";
+}
+
+function startResetResendCountdown(seconds = 60) {
+    clearResetCountdown();
+
+    resetResendUntil = Date.now() + seconds * 1000;
+    resetResendOtpBtn.hidden = false;
+
+    function updateCountdown() {
+        const remaining = Math.max(
+            0,
+            Math.ceil((resetResendUntil - Date.now()) / 1000)
+        );
+
+        resetResendOtpBtn.textContent = remaining > 0
+            ? `Resend OTP in ${remaining}s`
+            : "Resend OTP";
+
+        resetResendOtpBtn.disabled = remaining > 0;
+
+        if (remaining <= 0) {
+            clearResetCountdown();
+        }
+    }
+
+    updateCountdown();
+    resetResendInterval = setInterval(updateCountdown, 1000);
+}
+
 forgotPasswordBtn?.addEventListener("click", () => {
     loginForm.hidden = true;
     signupForm.hidden = true;
     resetSection.hidden = false;
-    resetOtpFields.hidden = true;
+
+    resetPasswordFlow();
 
     resetEmail.value =
         document.getElementById("portalLoginEmail")?.value.trim() || "";
@@ -450,13 +517,15 @@ forgotPasswordBtn?.addEventListener("click", () => {
 });
 
 resetBackBtn?.addEventListener("click", () => {
+    clearResetCountdown();
     resetSection.hidden = true;
     loginForm.hidden = false;
     signupForm.hidden = true;
-    resetOtpFields.hidden = true;
+    resetPasswordFlow();
     showMessage(resetMessage, "");
 });
 
+/* SEND OTP */
 resetSendOtpBtn?.addEventListener("click", async () => {
     const email = resetEmail.value.trim();
 
@@ -474,12 +543,19 @@ resetSendOtpBtn?.addEventListener("click", async () => {
         );
 
         resetOtpFields.hidden = false;
+        resetPasswordFields.hidden = true;
+        resetSendOtpBtn.hidden = true;
+
+        resetOtp.value = "";
+
+        startResetResendCountdown(60);
 
         showMessage(
             resetMessage,
             data.message || "If your account exists, an OTP has been sent.",
             "success"
         );
+
     } catch (error) {
         showMessage(resetMessage, error.message || "Unable to send OTP.");
     } finally {
@@ -487,16 +563,90 @@ resetSendOtpBtn?.addEventListener("click", async () => {
     }
 });
 
-resetPasswordBtn?.addEventListener("click", async () => {
-    const email = resetEmail.value.trim();
-    const otp = resetOtp.value.trim();
-    const password = resetNewPassword.value;
-    const confirmPassword = resetConfirmPassword.value;
+/* RESEND OTP */
+resetResendOtpBtn?.addEventListener("click", async () => {
+    if (resetResendOtpBtn.disabled) return;
 
-    if (!email || !/^\\d{6}$/.test(otp)) {
-        showMessage(resetMessage, "Enter your email and 6-digit OTP.");
+    const email = resetEmail.value.trim();
+
+    if (!email) {
+        showMessage(resetMessage, "Enter your email address.");
         return;
     }
+
+    setLoading(resetResendOtpBtn, true, "Resend OTP");
+
+    try {
+        const data = await apiRequest(
+            "/api/website-studio/password-reset/request",
+            { email }
+        );
+
+        resetOtp.value = "";
+        startResetResendCountdown(60);
+
+        showMessage(
+            resetMessage,
+            data.message || "If your account exists, a new OTP has been sent.",
+            "success"
+        );
+
+    } catch (error) {
+        showMessage(resetMessage, error.message || "Unable to resend OTP.");
+    } finally {
+        if (resetResendUntil > Date.now()) {
+            resetResendOtpBtn.disabled = true;
+        } else {
+            resetResendOtpBtn.disabled = false;
+            resetResendOtpBtn.textContent = "Resend OTP";
+        }
+    }
+});
+
+/* VERIFY OTP */
+resetVerifyOtpBtn?.addEventListener("click", async () => {
+    const email = resetEmail.value.trim();
+    const otp = resetOtp.value.trim();
+
+    if (!email || !/^\d{6}$/.test(otp)) {
+        showMessage(resetMessage, "Enter your email and valid 6-digit OTP.");
+        return;
+    }
+
+    setLoading(resetVerifyOtpBtn, true, "Verify OTP");
+
+    try {
+        const data = await apiRequest(
+            "/api/website-studio/password-reset/verify",
+            { email, otp }
+        );
+
+        clearResetCountdown();
+
+        resetOtpFields.hidden = true;
+        resetPasswordFields.hidden = false;
+
+        resetNewPassword.value = "";
+        resetConfirmPassword.value = "";
+
+        showMessage(
+            resetMessage,
+            data.message || "Email verified. Set your new password.",
+            "success"
+        );
+
+    } catch (error) {
+        showMessage(resetMessage, error.message || "OTP verification failed.");
+    } finally {
+        setLoading(resetVerifyOtpBtn, false, "Verify OTP");
+    }
+});
+
+/* SET NEW PASSWORD */
+resetPasswordBtn?.addEventListener("click", async () => {
+    const email = resetEmail.value.trim();
+    const password = resetNewPassword.value;
+    const confirmPassword = resetConfirmPassword.value;
 
     if (password.length < 8) {
         showMessage(resetMessage, "Password must be at least 8 characters.");
@@ -513,19 +663,16 @@ resetPasswordBtn?.addEventListener("click", async () => {
     try {
         const data = await apiRequest(
             "/api/website-studio/password-reset/confirm",
-            { email, otp, newPassword: password }
+            { email, newPassword: password }
         );
+
+        resetPasswordFlow();
 
         showMessage(
             resetMessage,
-            data.message || "Password updated successfully.",
+            data.message || "Password reset successful. You can now login.",
             "success"
         );
-
-        resetOtpFields.hidden = true;
-        resetOtp.value = "";
-        resetNewPassword.value = "";
-        resetConfirmPassword.value = "";
 
     } catch (error) {
         showMessage(resetMessage, error.message || "Password reset failed.");

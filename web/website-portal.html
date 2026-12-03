@@ -153,6 +153,94 @@
             cursor: wait;
         }
 
+        /* Compact signup consent checkboxes */
+        .legal-consent input[type="checkbox"] {
+            width: 14px !important;
+            height: 14px !important;
+            min-width: 14px;
+            flex: 0 0 14px;
+            padding: 0;
+            margin-top: 4px;
+            accent-color: #718cff;
+            cursor: pointer;
+        }
+
+        .legal-consent label {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Password reset OTP layout */
+        .portal-reset-otp-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .portal-reset-otp-input {
+            flex: 1;
+            min-width: 0;
+            margin-bottom: 0;
+        }
+
+        .portal-reset-otp-input input {
+            width: 100%;
+        }
+
+        .portal-reset-resend-btn {
+            flex: 0 0 auto;
+            min-height: 48px;
+            max-width: 145px;
+            padding: 0 13px;
+            border: 1px solid rgba(113, 140, 255, .4);
+            border-radius: 12px;
+            background: rgba(84, 120, 255, .12);
+            color: #a9baff;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .2s, border-color .2s, opacity .2s;
+        }
+
+        .portal-reset-resend-btn:not(:disabled):hover {
+            background: rgba(84, 120, 255, .24);
+            border-color: #718cff;
+        }
+
+        .portal-reset-resend-btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
+        .portal-reset-verify-btn {
+            margin-bottom: 5px;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .portal-reset-verify-btn:not(:disabled):hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 30px rgba(87, 102, 255, .32);
+        }
+
+        .portal-reset-verify-btn:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        @media (max-width: 380px) {
+            .portal-reset-otp-row {
+                gap: 7px;
+            }
+
+            .portal-reset-resend-btn {
+                max-width: 125px;
+                padding: 0 9px;
+                font-size: 11px;
+            }
+        }
+
         .switch-text {
             text-align: center;
             color: #929db5;
@@ -261,11 +349,21 @@
             <button type="button" class="submit-btn" id="portalResetSendOtpBtn">Send OTP</button>
 
             <div id="portalResetOtpFields" hidden>
-                <div class="form-group">
-                    <label for="portalResetOtp">6-Digit OTP</label>
-                    <input type="text" id="portalResetOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter OTP">
+                <div class="portal-reset-otp-row">
+                    <div class="form-group portal-reset-otp-input">
+                        <label for="portalResetOtp">6-Digit OTP</label>
+                        <input type="text" id="portalResetOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter OTP">
+                    </div>
+
+                    <button type="button" class="portal-reset-resend-btn" id="portalResetResendOtpBtn" hidden disabled>
+                        Resend OTP in 60s
+                    </button>
                 </div>
 
+                <button type="button" class="submit-btn portal-reset-verify-btn" id="portalResetVerifyOtpBtn">Verify OTP</button>
+            </div>
+
+            <div id="portalResetPasswordFields" hidden>
                 <div class="form-group">
                     <label for="portalResetNewPassword">New Password</label>
                     <input type="password" id="portalResetNewPassword" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
@@ -306,6 +404,32 @@
                 <input type="email" id="portalSignupEmail" autocomplete="email" placeholder="you@example.com" required>
             </div>
 
+            <button type="button" class="submit-btn" id="portalSendOtpBtn">Send OTP</button>
+
+            <div id="portalOtpSection" hidden>
+                <div class="portal-reset-otp-row">
+                    <div class="form-group portal-reset-otp-input">
+                        <label for="portalSignupOtp">6-Digit Email OTP</label>
+                        <input type="text" id="portalSignupOtp"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            maxlength="6"
+                            pattern="[0-9]{6}"
+                            placeholder="Enter verification code">
+                    </div>
+
+                    <button type="button" class="portal-reset-resend-btn"
+                        id="portalResendOtpBtn" hidden disabled>
+                        Resend OTP in 60s
+                    </button>
+                </div>
+
+                <button type="button" class="submit-btn portal-reset-verify-btn"
+                    id="portalVerifyOtpBtn">Verify OTP</button>
+
+                <p id="portalOtpMessage" class="portal-message" role="status"></p>
+            </div>
+
             <div class="form-group">
                 <label for="portalSignupPassword">Password</label>
                 <input type="password" id="portalSignupPassword" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
@@ -328,25 +452,7 @@
                 </label>
             </div>
 
-            <button type="button" class="submit-btn" id="portalSendOtpBtn">Send OTP</button>
 
-            <div id="portalOtpSection" hidden>
-                <div class="form-group">
-                    <label for="portalSignupOtp">6-Digit Email OTP</label>
-                    <input
-                        type="text"
-                        id="portalSignupOtp"
-                        inputmode="numeric"
-                        autocomplete="one-time-code"
-                        maxlength="6"
-                        pattern="[0-9]{6}"
-                        placeholder="Enter verification code"
-                    >
-                </div>
-                <button type="button" class="submit-btn" id="portalVerifyOtpBtn">Verify OTP</button>
-                <button type="button" id="portalResendOtpBtn" hidden>Resend OTP</button>
-                <p id="portalOtpMessage" class="portal-message" role="status"></p>
-            </div>
 
             <button type="submit" class="submit-btn" id="portalSignupBtn" hidden>Create Account</button>
 

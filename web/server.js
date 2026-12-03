@@ -1362,7 +1362,7 @@ app.post(
     websitePasswordResetRequestLimiter,
     async (req, res) => {
         try {
-            if (!websiteStudioAuth || !websiteStudioDb || !resendVerified) {
+            if (!websiteStudioAuth || !websiteStudioFirestoreREST || !resendVerified) {
                 return res.status(503).json({
                     message: "Password reset service is unavailable."
                 });
@@ -1376,7 +1376,8 @@ app.post(
                 });
             }
 
-            const genericMessage = "If an account exists for this email, a reset OTP will be sent.";
+            const genericMessage =
+                "If an account exists for this email, a reset OTP will be sent.";
 
             let userRecord;
 
@@ -1393,43 +1394,60 @@ app.post(
                 return res.status(200).json({ message: genericMessage });
             }
 
-            const resetRef = websiteStudioDb
-                .collection(WEBSITE_PASSWORD_RESET_COLLECTION)
-                .doc(userRecord.uid);
+            const existing = await websiteStudioFirestoreREST.get(
+                WEBSITE_PASSWORD_RESET_COLLECTION,
+                userRecord.uid
+            );
 
-            const existing = await resetRef.get();
-
-            if (existing.exists) {
-                const previous = existing.data();
-                if (Date.now() - (previous.lastSentAt || 0) < 60 * 1000) {
-                    return res.status(429).json({
-                        message: "Please wait 60 seconds before requesting another OTP."
-                    });
-                }
+            if (
+                existing.exists &&
+                Date.now() - (existing.data.lastSentAt || 0) < 60 * 1000
+            ) {
+                return res.status(429).json({
+                    message: "Please wait 60 seconds before requesting another OTP."
+                });
             }
 
             const otp = generateWebsiteOTP();
+            const now = Date.now();
             const otpHash = await bcrypt.hash(otp, 10);
 
-            await resetRef.set({
-                uid: userRecord.uid,
-                email,
-                otpHash,
-                attempts: 0,
-                createdAt: Date.now(),
-                lastSentAt: Date.now(),
-                expiresAt: Date.now() + 5 * 60 * 1000
-            });
+            await websiteStudioFirestoreREST.set(
+                WEBSITE_PASSWORD_RESET_COLLECTION,
+                userRecord.uid,
+                {
+                    uid: userRecord.uid,
+                    email,
+                    otpHash,
+                    attempts: 0,
+                    verified: false,
+                    verifiedAt: 0,
+                    createdAt: now,
+                    lastSentAt: now,
+                    expiresAt: now + 5 * 60 * 1000
+                }
+            );
 
             try {
                 await sendEmail({
                     to: email,
                     subject: "MedZoneX Website Studio Password Reset OTP",
-                    html: websiteOTPEmailHTML(userRecord.displayName || "User", otp)
+                    html: websiteOTPEmailHTML(
+                        userRecord.displayName || "User",
+                        otp
+                    )
                 });
             } catch (emailError) {
-                await resetRef.delete().catch(() => {});
-                console.error("Password reset OTP email failed:", emailError.message);
+                await websiteStudioFirestoreREST.remove(
+                    WEBSITE_PASSWORD_RESET_COLLECTION,
+                    userRecord.uid
+                ).catch(() => {});
+
+                console.error(
+                    "Password reset OTP email failed:",
+                    emailError.message
+                );
+
                 return res.status(502).json({
                     message: "Unable to send reset OTP. Please try again."
                 });
@@ -1438,13 +1456,258 @@ app.post(
             return res.status(200).json({ message: genericMessage });
 
         } catch (error) {
-            console.error("Website Studio password reset request error:", error.message);
+            console.error(
+                "Website Studio password reset request error:",
+                error.message
+            );
+
             return res.status(500).json({
                 message: "Unable to process password reset request."
             });
         }
     }
 );
+
+
+// PASSWORD RESET OTP VERIFICATION
+app.post(
+    "/api/website-studio/password-reset/verify",
+    websitePasswordResetLimiter,
+    async (req, res) => {
+        try {
+            if (!websiteStudioAuth || !websiteStudioFirestoreREST) {
+                return res.status(503).json({
+                    message: "Password reset service is unavailable."
+                });
+            }
+
+            const email = normalizeWebsiteEmail(req.body.email);
+            const otp = String(req.body.otp || "").trim();
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return res.status(400).json({
+                    message: "Enter a valid email address."
+                });
+            }
+
+            if (!/^\d{6}$/.test(otp)) {
+                return res.status(400).json({
+                    message: "Enter a valid 6-digit OTP."
+                });
+            }
+
+            let userRecord;
+
+            try {
+                userRecord = await websiteStudioAuth.getUserByEmail(email);
+            } catch (error) {
+                if (error.code === "auth/user-not-found") {
+                    return res.status(400).json({
+                        message: "Invalid or expired OTP. Request a new OTP."
+                    });
+                }
+                throw error;
+            }
+
+            if (!userRecord.emailVerified) {
+                return res.status(400).json({
+                    message: "Invalid or expired OTP. Request a new OTP."
+                });
+            }
+
+            const reset = await websiteStudioFirestoreREST.get(
+                WEBSITE_PASSWORD_RESET_COLLECTION,
+                userRecord.uid
+            );
+
+            if (!reset.exists || reset.data.email !== email) {
+                return res.status(400).json({
+                    message: "OTP not found. Please request a new OTP."
+                });
+            }
+
+            const record = reset.data;
+            const now = Date.now();
+
+            if (record.verified === true) {
+                return res.status(200).json({
+                    success: true,
+                    message: "OTP already verified. Set your new password."
+                });
+            }
+
+            if (now > Number(record.expiresAt || 0)) {
+                await websiteStudioFirestoreREST.remove(
+                    WEBSITE_PASSWORD_RESET_COLLECTION,
+                    userRecord.uid
+                );
+
+                return res.status(400).json({
+                    message: "OTP expired. Please request a new OTP."
+                });
+            }
+
+            if ((record.attempts || 0) >= 5 || !record.otpHash) {
+                return res.status(429).json({
+                    message: "Too many incorrect attempts. Request a new OTP."
+                });
+            }
+
+            const validOTP = await bcrypt.compare(otp, record.otpHash);
+
+            if (!validOTP) {
+                const attempts = (record.attempts || 0) + 1;
+
+                if (attempts >= 5) {
+                    await websiteStudioFirestoreREST.remove(
+                        WEBSITE_PASSWORD_RESET_COLLECTION,
+                        userRecord.uid
+                    );
+
+                    return res.status(429).json({
+                        message: "5 incorrect attempts. Please request a new OTP."
+                    });
+                }
+
+                await websiteStudioFirestoreREST.update(
+                    WEBSITE_PASSWORD_RESET_COLLECTION,
+                    userRecord.uid,
+                    { attempts }
+                );
+
+                return res.status(400).json({
+                    message: `Incorrect OTP. ${5 - attempts} attempts remaining.`
+                });
+            }
+
+            await websiteStudioFirestoreREST.update(
+                WEBSITE_PASSWORD_RESET_COLLECTION,
+                userRecord.uid,
+                {
+                    verified: true,
+                    verifiedAt: now,
+                    otpHash: "",
+                    attempts: 0
+                }
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: "OTP verified successfully. Set your new password."
+            });
+
+        } catch (error) {
+            console.error(
+                "Website Studio password reset OTP verification error:",
+                error.message
+            );
+
+            return res.status(500).json({
+                message: "Unable to verify OTP. Please try again."
+            });
+        }
+    }
+);
+
+
+// PASSWORD RESET CONFIRMATION — VERIFIED OTP REQUIRED
+app.post(
+    "/api/website-studio/password-reset/confirm",
+    websitePasswordResetLimiter,
+    async (req, res) => {
+        try {
+            if (!websiteStudioAuth || !websiteStudioFirestoreREST) {
+                return res.status(503).json({
+                    message: "Password reset service is unavailable."
+                });
+            }
+
+            const email = normalizeWebsiteEmail(req.body.email);
+            const newPassword = String(req.body.newPassword || "");
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return res.status(400).json({
+                    message: "Enter a valid email address."
+                });
+            }
+
+            if (newPassword.length < 8) {
+                return res.status(400).json({
+                    message: "Password must be at least 8 characters."
+                });
+            }
+
+            let userRecord;
+
+            try {
+                userRecord = await websiteStudioAuth.getUserByEmail(email);
+            } catch (error) {
+                if (error.code === "auth/user-not-found") {
+                    return res.status(400).json({
+                        message: "Password reset verification expired. Request a new OTP."
+                    });
+                }
+                throw error;
+            }
+
+            const reset = await websiteStudioFirestoreREST.get(
+                WEBSITE_PASSWORD_RESET_COLLECTION,
+                userRecord.uid
+            );
+
+            if (!reset.exists || reset.data.email !== email) {
+                return res.status(400).json({
+                    message: "Please verify your OTP before resetting the password."
+                });
+            }
+
+            const record = reset.data;
+            const verifiedAt = Number(record.verifiedAt || 0);
+
+            if (
+                record.verified !== true ||
+                !verifiedAt ||
+                Date.now() - verifiedAt > 10 * 60 * 1000
+            ) {
+                await websiteStudioFirestoreREST.remove(
+                    WEBSITE_PASSWORD_RESET_COLLECTION,
+                    userRecord.uid
+                );
+
+                return res.status(400).json({
+                    message: "OTP verification expired. Please request a new OTP."
+                });
+            }
+
+            await websiteStudioAuth.updateUser(userRecord.uid, {
+                password: newPassword
+            });
+
+            await websiteStudioFirestoreREST.remove(
+                WEBSITE_PASSWORD_RESET_COLLECTION,
+                userRecord.uid
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: "Password reset successful. You can now login."
+            });
+
+        } catch (error) {
+            console.error(
+                "Website Studio password reset confirmation error:",
+                error.message
+            );
+
+            return res.status(500).json({
+                message: "Unable to reset password. Please try again."
+            });
+        }
+    }
+);
+
+
+
 
 // VERIFY OTP
 app.post(
