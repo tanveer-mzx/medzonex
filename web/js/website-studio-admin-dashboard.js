@@ -196,19 +196,190 @@ function renderCustomers(customers) {
         `${customers.length} records`;
 
     if (!customers.length) {
-        table.innerHTML = '<tr><td colspan="4" class="empty">No customers found.</td></tr>';
+        table.innerHTML = '<tr><td colspan="5" class="empty">No customers found.</td></tr>';
         return;
     }
 
-    table.innerHTML = customers.map(customer => `
-        <tr>
-            <td>${escapeHTML(customer.name || "—")}</td>
-            <td>${escapeHTML(customer.email || "—")}</td>
-            <td>${escapeHTML(customer.mobile || "—")}</td>
-            <td>${formatDate(customer.createdAt)}</td>
-        </tr>
-    `).join("");
+    table.innerHTML = customers.map(customer => {
+        const uid = escapeHTML(customer.uid || "");
+        return `
+            <tr class="customer-select-row"
+                data-customer-uid="${uid}"
+                tabindex="0"
+                role="button"
+                aria-label="Create negotiated payment for ${escapeHTML(customer.name || "customer")}">
+                <td>${escapeHTML(customer.name || "—")}</td>
+                <td>${escapeHTML(customer.email || "—")}</td>
+                <td>${escapeHTML(customer.mobile || "—")}</td>
+                <td>${formatDate(customer.createdAt)}</td>
+                <td>
+                    <button
+                        type="button"
+                        class="create-negotiated-btn"
+                        data-customer-uid="${uid}">
+                        Create Negotiated Payment
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+
+    function selectCustomer(uid) {
+        const customer = customers.find(
+            item => String(item.uid || "") === String(uid)
+        );
+
+        if (customer) openNegotiatedPaymentModal(customer);
+    }
+
+    table.querySelectorAll(".customer-select-row").forEach(row => {
+        row.addEventListener("click", event => {
+            if (event.target.closest("button")) return;
+            selectCustomer(row.dataset.customerUid);
+        });
+
+        row.addEventListener("keydown", event => {
+            if (event.target !== row) return;
+
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectCustomer(row.dataset.customerUid);
+            }
+        });
+    });
+
+    table.querySelectorAll(".create-negotiated-btn").forEach(button => {
+        button.addEventListener("click", event => {
+            event.stopPropagation();
+            selectCustomer(button.dataset.customerUid);
+        });
+    });
 }
+
+/* ADMIN NEGOTIATED PAYMENT UI */
+
+let selectedNegotiatedCustomer = null;
+
+const negotiatedModal = document.getElementById("negotiatedCustomerModal");
+const negotiatedAmountInput = document.getElementById("negotiatedAmount");
+const negotiatedMessage = document.getElementById("negotiatedOfferMessage");
+const sendNegotiatedOfferBtn = document.getElementById("sendNegotiatedOfferBtn");
+
+function openNegotiatedPaymentModal(customer) {
+    selectedNegotiatedCustomer = customer;
+
+    document.getElementById("negotiatedCustomerName").textContent =
+        customer.name || "—";
+
+    document.getElementById("negotiatedCustomerEmail").textContent =
+        customer.email || "—";
+
+    document.getElementById("negotiatedCustomerMobile").textContent =
+        customer.mobile || "—";
+
+    negotiatedAmountInput.value = "";
+    negotiatedMessage.textContent = "";
+    negotiatedMessage.className = "negotiated-offer-message";
+
+    negotiatedModal.hidden = false;
+    document.body.classList.add("negotiated-modal-open");
+    negotiatedAmountInput.focus();
+}
+
+function closeNegotiatedPaymentModal() {
+    negotiatedModal.hidden = true;
+    document.body.classList.remove("negotiated-modal-open");
+    selectedNegotiatedCustomer = null;
+}
+
+negotiatedModal.querySelectorAll("[data-close-negotiated]").forEach(button => {
+    button.addEventListener("click", closeNegotiatedPaymentModal);
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !negotiatedModal.hidden) {
+        closeNegotiatedPaymentModal();
+    }
+});
+
+sendNegotiatedOfferBtn.addEventListener("click", async () => {
+    if (!currentUser || !selectedNegotiatedCustomer) {
+        negotiatedMessage.textContent = "Please select a registered customer.";
+        negotiatedMessage.className = "negotiated-offer-message error";
+        return;
+    }
+
+    const userUid = selectedNegotiatedCustomer.uid;
+    const amount = Number(negotiatedAmountInput.value);
+
+    if (!userUid) {
+        negotiatedMessage.textContent = "Customer account UID is missing.";
+        negotiatedMessage.className = "negotiated-offer-message error";
+        return;
+    }
+
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1000000) {
+        negotiatedMessage.textContent =
+            "Enter a valid whole amount between ₹1 and ₹10,00,000.";
+        negotiatedMessage.className = "negotiated-offer-message error";
+        negotiatedAmountInput.focus();
+        return;
+    }
+
+    const originalText = sendNegotiatedOfferBtn.textContent;
+    sendNegotiatedOfferBtn.disabled = true;
+    sendNegotiatedOfferBtn.textContent = "Sending...";
+    negotiatedMessage.textContent = "";
+
+    try {
+        const token = await currentUser.getIdToken(true);
+
+        const response = await fetch(
+            "/api/website-studio/admin/negotiated-offer",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ userUid, amount }),
+                cache: "no-store"
+            }
+        );
+
+        const result = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+            await signOut(websiteAuth);
+            window.location.replace("website-studio-admin.html");
+            return;
+        }
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to send negotiated payment.");
+        }
+
+        negotiatedMessage.textContent =
+    `${formatCurrency(amount)} negotiated payment offer successfully sent to ${selectedNegotiatedCustomer.email || "the selected customer"}'s Website Studio account.`;
+
+negotiatedMessage.className = "negotiated-offer-message success";
+
+        setMessage(result.message, false);
+
+        await loadOverview();
+
+        setTimeout(() => {
+            if (!negotiatedModal.hidden) closeNegotiatedPaymentModal();
+        }, 1400);
+
+    } catch (error) {
+        negotiatedMessage.textContent = error.message;
+        negotiatedMessage.className = "negotiated-offer-message error";
+    } finally {
+        sendNegotiatedOfferBtn.disabled = false;
+        sendNegotiatedOfferBtn.textContent = originalText;
+    }
+});
 
 async function loadOverview() {
     if (!currentUser || loading) return;

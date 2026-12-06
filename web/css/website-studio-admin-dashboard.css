@@ -376,3 +376,165 @@ tbody tr:last-child td {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* ADMIN NEGOTIATED PAYMENT UI */
+.create-negotiated-btn {
+    padding: 9px 13px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #5578ff, #8955ed);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.create-negotiated-btn:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.negotiated-modal[hidden] {
+    display: none !important;
+}
+
+.negotiated-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+}
+
+.negotiated-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .76);
+    backdrop-filter: blur(5px);
+}
+
+.negotiated-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 470px);
+    padding: 28px;
+    border: 1px solid rgba(144, 164, 220, .2);
+    border-radius: 17px;
+    background: #111a2d;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
+}
+
+.negotiated-modal-card h2 {
+    padding-right: 25px;
+    font-size: 21px;
+}
+
+.negotiated-modal-subtitle {
+    margin-top: 8px;
+    color: #929db5;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.negotiated-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 17px;
+    border: 0;
+    background: transparent;
+    color: #b8c3d9;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.negotiated-customer-details {
+    margin: 22px 0;
+    padding: 15px;
+    border: 1px solid rgba(144, 164, 220, .15);
+    border-radius: 10px;
+    background: rgba(7, 13, 27, .55);
+}
+
+.negotiated-customer-details p {
+    margin: 6px 0;
+    color: #b8c3d9;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.negotiated-customer-details strong {
+    color: #fff;
+}
+
+.negotiated-modal-card label {
+    display: block;
+    margin-bottom: 9px;
+    color: #eaf0ff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.negotiated-modal-card input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #35425d;
+    border-radius: 9px;
+    outline: none;
+    background: #080f1e;
+    color: #fff;
+    font-size: 16px;
+}
+
+.negotiated-modal-card input:focus {
+    border-color: #718bff;
+    box-shadow: 0 0 0 3px rgba(85, 120, 255, .15);
+}
+
+.send-negotiated-btn {
+    width: 100%;
+    margin-top: 13px;
+    padding: 13px;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #5578ff, #8955ed);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.send-negotiated-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.negotiated-offer-message {
+    min-height: 18px;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.negotiated-offer-message.success {
+    color: #72dfad;
+}
+
+.negotiated-offer-message.error {
+    color: #ff9999;
+}
+
+body.negotiated-modal-open {
+    overflow: hidden;
+}
+
+@media (max-width: 600px) {
+    .negotiated-modal-card {
+        padding: 22px 18px;
+    }
+
+    .create-negotiated-btn {
+        white-space: normal;
+        min-width: 145px;
+    }
+}

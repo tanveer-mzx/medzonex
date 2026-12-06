@@ -1,0 +1,3396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="google-adsense-account" content="ca-pub-5122519600475440">
+
+    <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+            name="theme-color"
+            content="#05070d"
+    >
+
+    <title>MedZoneX - Pharmacy Management Software | Billing, Inventory & Stock</title>
+    <link rel="canonical" href="https://www.medzonex.site/">
+<meta name="description" content="MedZoneX is an all-in-one pharmacy management software for billing, inventory, stock management, customer records and pharmacy operations. Start your free trial today.">
+
+    <link
+            rel="icon"
+            type="image/png"
+            href="assets/medzonex-logo.png"
+    >
+
+    <link
+            rel="stylesheet"
+            href="css/style.css"
+    >
+
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MedZoneX">
+    <meta property="og:title" content="MedZoneX - Pharmacy Management Software | Billing & Inventory">
+    <meta property="og:description" content="Manage pharmacy billing, medicine inventory, stock, batch and expiry tracking with MedZoneX. Start your free trial today.">
+    <meta property="og:url" content="https://www.medzonex.site/">
+    <meta property="og:image" content="https://www.medzonex.site/assets/medzonex-logo.png">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MedZoneX - Pharmacy Management Software">
+    <meta name="twitter:description" content="Manage pharmacy billing, inventory, stock and customer records with MedZoneX.">
+    <meta name="twitter:image" content="https://www.medzonex.site/assets/medzonex-logo.png">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"MedZoneX","url":"https://www.medzonex.site/","logo":"https://www.medzonex.site/assets/medzonex-logo.png","description":"Pharmacy management software for billing, inventory, stock management and customer records."},{"@type":"WebSite","name":"MedZoneX","url":"https://www.medzonex.site/"}]}</script>
+</head>
+
+<body>
+
+<!-- =====================================================
+     APP
+===================================================== -->
+
+<div id="app">
+
+    <!-- =================================================
+         WELCOME
+    ================================================== -->
+
+    <section id="welcomePage" class="app-page active">
+
+        <div class="welcome-background"></div>
+
+        <a class="welcome-support" href="mailto:support@medzonex.site">
+            <span>Need help?</span>
+            <strong>Reach out here ↗</strong>
+            <small>support@medzonex.site</small>
+        </a>
+
+        <div class="welcome-feature welcome-feature-left">
+            <span class="feature-icon">✦</span>
+            <span class="feature-label">AI POWERED</span>
+            <h2>AI Medicine<br>Recognition</h2>
+            <p>Recognise medicines intelligently and simplify your pharmacy workflow.</p>
+            <div class="feature-line"></div>
+            <small>SMARTER MEDICINE IDENTIFICATION</small>
+        </div>
+
+        <div class="welcome-content">
+
+            <img
+                src="assets/medzonex-logo.png"
+                class="main-logo"
+                alt="MedZoneX"
+            >
+
+            <div class="brand-name">MedZoneX</div>
+
+            <p class="welcome-tagline">
+                Smart Pharmacy Management
+            </p>
+
+            <button
+                type="button"
+                id="getStartedBtn"
+                class="primary-btn large-btn"
+            >
+                Get Started
+            </button>
+
+            <span class="welcome-caption">
+                YOUR PHARMACY. SMARTER MANAGEMENT.
+            </span>
+            <nav class="seo-home-links" aria-label="Pharmacy solutions" style="margin-top:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:700px;font-size:13px;">
+                <a href="/pharmacy-management-software/">Pharmacy Management Software</a>
+                <a href="/medical-store-billing-software/">Medical Store Billing Software</a>
+                <a href="/pharmacy-inventory-management/">Pharmacy Inventory Management</a>
+                <a href="/pharmacy-sales-management/">Pharmacy Sales Management</a>
+                <a href="/about-medzonex/">About MedZoneX</a>
+            </nav>
+
+        </div>
+
+        <div class="welcome-feature welcome-feature-right">
+            <span class="feature-icon">▦</span>
+            <span class="feature-label">SMART INVENTORY</span>
+            <h2>Pharmacy<br>Inventory Manager</h2>
+            <p>Manage medicine stock, monitor expiry dates and organise inventory efficiently.</p>
+            <div class="feature-line"></div>
+            <small>CONTROL YOUR STOCK WITH EASE</small>
+        </div>
+
+        <div class="welcome-ads" id="welcomeAds">
+            <div class="welcome-ad-track" id="welcomeAdTrack">
+
+                <div class="welcome-ad-slide">
+                    <div class="welcome-ad-image">
+                        <img src="assets/ads/home-ad-1.jpg" alt="Pharmacy Dashboard">
+                    </div>
+                    <div class="welcome-ad-copy">
+                        <span>AI MEDICINE RECOGNITION</span>
+                        <h2>No More Manual Medicine Entry!</h2>
+                        <p>Simply upload a medicine photo and let AI help identify it. Add medicines faster, save time and reduce manual work.</p>
+                    </div>
+                </div>
+
+                <div class="welcome-ad-slide">
+                    <div class="welcome-ad-copy">
+                        <span>SMART PHARMACY MANAGEMENT</span>
+                        <h2>Manage Your Daily Pharmacy with MedZoneX</h2>
+                        <p>Manage your medicine inventory, sales, purchases, stock and expiry dates — all in one place.</p>
+                    </div>
+                    <div class="welcome-ad-image">
+                        <img src="assets/ads/home-ad-2.jpg" alt="Pharmacy Management">
+                    </div>
+                </div>
+
+                <div class="welcome-ad-slide">
+                    <div class="welcome-ad-image">
+                        <img src="assets/ads/home-ad-3.jpg" alt="MedZoneX Free Trial">
+                    </div>
+                    <div class="welcome-ad-copy">
+                        <span>START YOUR JOURNEY</span>
+                        <h2>Start Your 2-Day Free Trial!</h2>
+                        <p>Explore MedZoneX features free for 2 days. After your trial, choose the subscription plan that best suits your pharmacy.</p>
+                        <strong>Start today. Choose your plan later.</strong>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         AUTH PAGE
+    ================================================== -->
+
+    <section
+            id="authPage"
+            class="app-page"
+    >
+
+        <div class="auth-background"></div>
+
+        <div class="auth-wrapper">
+
+            <!-- BACK -->
+
+            <button
+                    type="button"
+                    id="backToWelcomeBtn"
+                    class="back-btn"
+            >
+                ← Back
+            </button>
+
+
+            <!-- =============================================
+                 LOGIN CARD
+            ============================================== -->
+
+            <div
+                    id="loginSection"
+                    class="auth-section active"
+            >
+
+                <div class="auth-card">
+
+                    <div class="auth-logo-area">
+
+                        <img
+                                src="assets/medzonex-logo.png"
+                                class="auth-logo"
+                                alt="MedZoneX"
+                        >
+
+                        <h1>
+                            Welcome Back
+                        </h1>
+
+                        <p>
+                            Login to your MedZoneX account
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="loginEmail">
+                            Email
+                        </label>
+
+                        <input
+                                type="email"
+                                id="loginEmail"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="loginPassword">
+                            Password
+                        </label>
+
+                        <input
+                                type="password"
+                                id="loginPassword"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                        >
+
+                    </div>
+
+
+                    <div
+                            id="loginMessage"
+                            class="form-message"
+                    ></div>
+
+
+                    <button
+                            type="button"
+                            id="loginBtn"
+                            class="primary-btn"
+                    >
+                        Login
+                    </button>
+
+
+                    <button
+                            type="button"
+                            id="showForgotBtn"
+                            class="text-btn"
+                    >
+                        Forgot Password?
+                    </button>
+
+
+                    <div class="auth-divider">
+                        <span>OR</span>
+                    </div>
+
+
+                    <button
+                            type="button"
+                            id="showSignupBtn"
+                            class="secondary-btn"
+                    >
+                        Create New Account
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 SIGNUP CARD
+            ============================================== -->
+
+            <div
+                    id="signupSection"
+                    class="auth-section"
+            >
+
+                <div class="auth-card">
+
+                    <div class="auth-logo-area">
+
+                        <img
+                                src="assets/medzonex-logo.png"
+                                class="auth-logo"
+                                alt="MedZoneX"
+                        >
+
+                        <h1>
+                            Create Account
+                        </h1>
+
+                        <p>
+                            Start your MedZoneX journey
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="storeName">
+                            Store Name
+                        </label>
+
+                        <input
+                                type="text"
+                                id="storeName"
+                                placeholder="Enter pharmacy/store name"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="signupEmail">
+                            Email
+                        </label>
+
+                        <input
+                                type="email"
+                                id="signupEmail"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                        >
+
+                    </div>
+
+
+                    <!-- SEND OTP -->
+
+                    <button
+                            type="button"
+                            id="sendSignupOtpBtn"
+                            class="secondary-btn"
+                    >
+                        Send Email OTP
+                    </button>
+
+
+                    <!-- SIGNUP OTP -->
+
+                    <div
+                            id="signupOtpArea"
+                            class="otp-area"
+                    >
+
+                        <label for="signupOtp">
+                            Enter Email OTP
+                        </label>
+
+                        <input
+                                type="text"
+                                id="signupOtp"
+                                placeholder="Enter 6-digit OTP"
+                                maxlength="6"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                        >
+
+                        <button
+                                type="button"
+                                id="verifySignupOtpBtn"
+                                class="primary-btn"
+                        >
+                            Verify OTP
+                        </button>
+
+                        <div
+                                id="signupOtpStatus"
+                                class="otp-status"
+                        ></div>
+
+                        <div
+                                id="signupTimer"
+                                class="otp-timer"
+                        >
+                            Resend OTP available in 60 seconds
+                        </div>
+
+                        <button
+                                type="button"
+                                id="resendSignupOtpBtn"
+                                class="resend-btn"
+                                disabled
+                        >
+                            Resend OTP
+                        </button>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="signupPassword">
+                            Password
+                        </label>
+
+                        <input
+                                type="password"
+                                id="signupPassword"
+                                placeholder="Create password"
+                                autocomplete="new-password"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="signupConfirmPassword">
+                            Confirm Password
+                        </label>
+
+                        <input
+                                type="password"
+                                id="signupConfirmPassword"
+                                placeholder="Confirm password"
+                                autocomplete="new-password"
+                        >
+
+                    </div>
+
+
+                    <label class="checkbox-row">
+
+                        <input
+                                type="checkbox"
+                                id="signupTerms"
+                        >
+
+                        <span>
+                            I agree to the
+                            <button
+                                    type="button"
+                                    id="openTermsFromSignup"
+                                    class="inline-link"
+                            >
+                                Terms & Conditions
+                            </button>
+                            and
+                            <button
+                                    type="button"
+                                    id="openPrivacyFromSignup"
+                                    class="inline-link"
+                            >
+                                Privacy Policy
+                            </button>
+                        </span>
+
+                    </label>
+
+
+                    <div
+                            id="signupMessage"
+                            class="form-message"
+                    ></div>
+
+
+                    <button
+                            type="button"
+                            id="signupBtn"
+                            class="primary-btn"
+                    >
+                        Create and Start 2 days free Trial
+                    </button>
+
+
+                    <button
+                            type="button"
+                            id="showLoginFromSignupBtn"
+                            class="text-btn"
+                    >
+                        Already have an account? Login
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 FORGOT PASSWORD
+            ============================================== -->
+
+            <div
+                    id="forgotSection"
+                    class="auth-section"
+            >
+
+                <div class="auth-card">
+
+                    <div class="auth-logo-area">
+
+                        <img
+                                src="assets/medzonex-logo.png"
+                                class="auth-logo"
+                                alt="MedZoneX"
+                        >
+
+                        <h1>
+                            Reset Password
+                        </h1>
+
+                        <p>
+                            Verify your email to change your password
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="forgotEmail">
+                            Email
+                        </label>
+
+                        <input
+                                type="email"
+                                id="forgotEmail"
+                                placeholder="Enter your account email"
+                                autocomplete="email"
+                        >
+
+                    </div>
+
+
+                    <button
+                            type="button"
+                            id="sendForgotOtpBtn"
+                            class="secondary-btn"
+                    >
+                        Send Email OTP
+                    </button>
+
+
+                    <!-- FORGOT OTP -->
+
+                    <div
+                            id="forgotOtpArea"
+                            class="otp-area"
+                    >
+
+                        <label for="forgotOtp">
+                            Enter Email OTP
+                        </label>
+
+                        <input
+                                type="text"
+                                id="forgotOtp"
+                                placeholder="Enter 6-digit OTP"
+                                maxlength="6"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                        >
+
+                        <button
+                                type="button"
+                                id="verifyForgotOtpBtn"
+                                class="primary-btn"
+                        >
+                            Verify OTP
+                        </button>
+
+                        <div
+                                id="forgotOtpStatus"
+                                class="otp-status"
+                        ></div>
+
+                        <div
+                                id="forgotTimer"
+                                class="otp-timer"
+                        >
+                            Resend OTP available in 60 seconds
+                        </div>
+
+                        <button
+                                type="button"
+                                id="resendForgotOtpBtn"
+                                class="resend-btn"
+                                disabled
+                        >
+                            Resend OTP
+                        </button>
+
+                    </div>
+
+
+                    <!-- NEW PASSWORD -->
+
+                    <div
+                            id="newPasswordArea"
+                            class="new-password-area"
+                    >
+
+                        <div class="form-group">
+
+                            <label for="newPassword">
+                                New Password
+                            </label>
+
+                            <input
+                                    type="password"
+                                    id="newPassword"
+                                    placeholder="Enter new password"
+                                    autocomplete="new-password"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="confirmNewPassword">
+                                Confirm New Password
+                            </label>
+
+                            <input
+                                    type="password"
+                                    id="confirmNewPassword"
+                                    placeholder="Confirm new password"
+                                    autocomplete="new-password"
+                            >
+
+                        </div>
+
+
+                        <button
+                                type="button"
+                                id="resetPasswordBtn"
+                                class="primary-btn"
+                        >
+                            Change Password
+                        </button>
+
+                    </div>
+
+
+                    <div
+                            id="forgotMessage"
+                            class="form-message"
+                    ></div>
+
+
+                    <button
+                            type="button"
+                            id="backToLoginBtn"
+                            class="text-btn"
+                    >
+                        ← Back to Login
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+         MEDZONEX DASHBOARD
+    ========================= -->
+    <section id="dashboardPage" class="app-page">
+
+        <div class="dashboard-shell">
+
+            <!-- SIDEBAR -->
+            <aside class="dashboard-sidebar">
+
+                <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" aria-label="Expand sidebar" aria-expanded="false" title="Expand menu">
+                    <span id="sidebarToggleIcon">›</span>
+                </button>
+
+                <div class="sidebar-brand">
+                    <img
+                            src="assets/medzonex-logo.png"
+                            alt="MedZoneX"
+                            class="sidebar-logo"
+                    >
+
+                    <div class="sidebar-brand-text">
+                        <strong>MedZoneX</strong>
+                        <span id="sidebarStoreName">Medical Store</span>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+
+                    <button
+                            class="sidebar-item active"
+                            id="dashboardNavBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">⌂</span>
+                        <span>Dashboard</span>
+                    </button>
+
+                    <button
+                            class="sidebar-item"
+                            id="openBillingBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">▣</span>
+                        <span>Billing</span>
+                    </button>
+
+                    <button
+                            class="sidebar-item"
+                            id="openInventoryBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">▦</span>
+                        <span>Add Medicines</span>
+                    </button>
+
+                    <button
+                            class="sidebar-item"
+                            id="openPurchaseBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">🛒</span>
+                        <span>Purchases</span>
+                    </button>
+
+                    <button
+                            class="sidebar-item"
+                            id="openCustomersBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">♙</span>
+                        <span>Customers</span>
+                    </button>
+
+                    <button
+                            class="sidebar-item"
+                            id="openProfileBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">◉</span>
+                        <span>Profile</span>
+                    </button>
+
+                    <button
+                            class="sidebar-item"
+                            id="openSettingsBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">⚙</span>
+                        <span>Settings</span>
+                    </button>
+
+                    <button
+                            class="sidebar-item"
+                            id="openSubscriptionBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">◷</span>
+                        <span>Subscription</span>
+                        <span
+                                id="sidebarSubscriptionSignal"
+                                class="subscription-signal"
+                                aria-label="Subscription status"
+                        ></span>
+                    </button>
+
+                </nav>
+
+                <div class="sidebar-bottom">
+
+                    <button
+                            class="sidebar-item support-item"
+                            id="openCustomerCareBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">?</span>
+                        <span>Customer Care</span>
+                    </button>
+
+                    <button
+                            class="sidebar-item logout-item"
+                            id="logoutBtn"
+                            type="button"
+                    >
+                        <span class="sidebar-icon">↪</span>
+                        <span>Logout</span>
+                    </button>
+
+                </div>
+
+            </aside>
+
+
+            <!-- MAIN DASHBOARD -->
+            <main class="dashboard-main">
+
+                <section
+                        id="subscriptionCountdownCard"
+                        class="subscription-countdown-card"
+                        aria-live="polite"
+                >
+                    <details class="subscription-countdown-details">
+
+                        <summary class="subscription-countdown-header">
+                            <h3>My Subscription</h3>
+
+                            <span
+                                id="subscriptionStatusBadge"
+                                class="subscription-status-badge"
+                            >CHECKING</span>
+                        </summary>
+
+                        <div class="subscription-countdown-content">
+
+                            <p id="subscriptionCountdownLabel">
+                                Checking subscription status...
+                            </p>
+
+                            <div
+                                id="subscriptionCountdownTimer"
+                                class="subscription-countdown-timer"
+                            >
+                                -- Days : -- Hours : -- Minutes : -- Seconds
+                            </div>
+
+                            <p id="subscriptionExpiryDate" class="subscription-expiry-date"></p>
+
+                            <button
+                                type="button"
+                                id="subscriptionManageBtn"
+                                class="subscription-manage-btn"
+                            >
+                                Manage Subscription
+                            </button>
+
+                        </div>
+
+                    </details>
+
+</section>
+
+                <!-- TOP BAR -->
+                <header class="dashboard-topbar">
+
+                    <div>
+                        <p class="dashboard-small-title">
+                            Welcome back 👋
+                        </p>
+
+                        <h1 id="dashboardStoreName">
+                            Your Pharmacy
+                        </h1>
+                    </div>
+
+                    <div class="dashboard-notification-area">
+
+                        <button
+                                type="button"
+                                id="notificationBell"
+                                class="notification-bell"
+                                aria-label="Notifications"
+                                aria-expanded="false"
+                                aria-controls="notificationsPage"
+                        >
+                            <span aria-hidden="true">🔔</span>
+
+                            <span
+                                    id="notificationUnreadCount"
+                                    class="notification-unread-count"
+                                    hidden
+                            >0</span>
+                        </button>
+
+                    </div>
+
+                    <div class="dashboard-user">
+
+                        <div class="dashboard-user-info">
+                            <span id="dashboardUserEmail">—</span>
+                        </div>
+
+                        <div class="dashboard-avatar">
+                            <span>♙</span>
+                        </div>
+
+                    </div>
+
+                </header>
+
+
+                <!-- ADVERTISEMENT / MEDIA -->
+                <section class="dashboard-ad-section">
+
+                    <div class="section-heading">
+
+                        <div>
+                        <span class="section-kicker">
+                            MEDZONEX UPDATES
+                        </span>
+
+                            <h2>
+                                Latest Updates
+                            </h2>
+                        </div>
+
+                        <div class="ad-controls">
+                            <button
+                                    type="button"
+                                    id="prevAdBtn"
+                            >
+                                ‹
+                            </button>
+
+                            <button
+                                    type="button"
+                                    id="nextAdBtn"
+                            >
+                                ›
+                            </button>
+                        </div>
+
+                    </div>
+
+
+                    <div
+                            class="ad-carousel"
+                            id="dashboardAdCarousel"
+                    >
+
+                        <!-- IMAGE AD -->
+                        <article class="ad-slide active">
+
+                            <img
+                                    src="assets/ads/ad-1.jpg"
+                                    alt="MedZoneX Update"
+                            >
+
+                        </article>
+
+
+                        <!-- VIDEO AD -->
+                        <article class="ad-slide">
+
+                            <img
+                                    src="assets/ads/ad-2.jpg"
+                                    alt="MedZoneX Update"
+                            >
+
+                        </article>
+
+
+                        <!-- IMAGE AD -->
+                        <article class="ad-slide">
+
+                            <img
+                                    src="assets/ads/ad-3.jpg"
+                                    alt="MedZoneX"
+                            >
+
+                        </article>
+
+                    </div>
+
+                    <div
+                            class="ad-dots"
+                            id="adDots"
+                    ></div>
+
+                </section>
+
+
+                <!-- TODAY SALES -->
+                <section class="today-sales-section">
+
+                    <div class="section-heading">
+
+                        <div>
+                        <span class="section-kicker">
+                            TODAY
+                        </span>
+
+                            <h2>
+                                Today's Sales
+                            </h2>
+                        </div>
+
+                        <button
+                                class="primary-small-btn"
+                                id="createBillDashboardBtn"
+                                type="button"
+                        >
+                            + New Bill
+                        </button>
+
+                    </div>
+
+
+                    <div class="stats-grid">
+
+                        <div class="stat-card sales-card">
+                        <span class="stat-label">
+                            Today's Sales
+                        </span>
+
+                            <strong
+                                    id="todaySalesAmount"
+                                    class="stat-value"
+                            >
+                                ₹0
+                            </strong>
+
+                            <small>
+                                Total revenue today
+                            </small>
+                        </div>
+
+
+                        <div class="stat-card">
+                        <span class="stat-label">
+                            Bills
+                        </span>
+
+                            <strong
+                                    id="todayBillsCount"
+                                    class="stat-value"
+                            >
+                                0
+                            </strong>
+
+                            <small>
+                                Bills generated today
+                            </small>
+                        </div>
+
+
+                        <div class="stat-card">
+                        <span class="stat-label">
+                            Customers
+                        </span>
+
+                            <strong
+                                    id="todayCustomersCount"
+                                    class="stat-value"
+                            >
+                                0
+                            </strong>
+
+                            <small>
+                                Customers served today
+                            </small>
+                        </div>
+
+
+                        <div class="stat-card warning-stat">
+                        <span class="stat-label">
+                            Low Stock
+                        </span>
+
+                            <strong
+                                    id="lowStockCount"
+                                    class="stat-value"
+                            >
+                                0
+                            </strong>
+
+                            <small>
+                                Medicines need attention
+                            </small>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- LOWER DASHBOARD -->
+                <section class="dashboard-lower-grid">
+
+                    <!-- RECENT SALES -->
+                    <div class="dashboard-panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+                            <span class="section-kicker">
+                                SALES
+                            </span>
+
+                                <h2>
+                                    Recent Sales
+                                </h2>
+                            </div>
+
+                            <button
+                                    type="button"
+                                    id="viewAllSalesBtn"
+                                    class="text-btn"
+                            >
+                                View All
+                            </button>
+
+                        </div>
+
+
+                        <div
+                                id="recentSalesList"
+                                class="recent-sales-list"
+                        >
+
+                            <div class="empty-dashboard">
+                                <span>▤</span>
+                                <p>No sales yet</p>
+                                <small>
+                                    Your recent bills will appear here.
+                                </small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- QUICK ACTIONS -->
+                    <div class="dashboard-panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+                            <span class="section-kicker">
+                                QUICK ACTIONS
+                            </span>
+
+                                <h2>
+                                    Get Started
+                                </h2>
+                            </div>
+
+                        </div>
+
+
+                        <div class="quick-actions">
+
+                            <button
+                                    type="button"
+                                    id="quickBillingBtn"
+                                    class="quick-action"
+                            >
+                                <span>▣</span>
+                                <div>
+                                    <strong>Create Bill</strong>
+                                    <small>
+                                        Sell medicines to a customer
+                                    </small>
+                                </div>
+                            </button>
+
+
+                            <button
+                                    type="button"
+                                    id="quickInventoryBtn"
+                                    class="quick-action"
+                            >
+                                <span>▦</span>
+                                <div>
+                                    <strong>Add Medicine</strong>
+                                    <small>
+                                        Update your inventory
+                                    </small>
+                                </div>
+                            </button>
+
+
+                            <button
+                                    type="button"
+                                    id="quickCustomerBtn"
+                                    class="quick-action"
+                            >
+                                <span>♙</span>
+                                <div>
+                                    <strong>Add Customer</strong>
+                                    <small>
+                                        Save customer details
+                                    </small>
+                                </div>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </main>
+
+        </div>
+
+
+        <!-- CUSTOMER CARE MODAL -->
+        <div
+                class="dashboard-modal"
+                id="customerCareModal"
+        >
+
+            <div class="dashboard-modal-card">
+
+                <button
+                        type="button"
+                        class="modal-close"
+                        id="closeCustomerCareBtn"
+                >
+                    ×
+                </button>
+
+                <div class="care-icon">
+                    ?
+                </div>
+
+                <span class="section-kicker">
+                MEDZONEX SUPPORT
+            </span>
+
+                <h2>
+                    Customer Care
+                </h2>
+
+                <p>
+                    Need help with billing, inventory or your account?
+                    Contact MedZoneX support.
+                </p>
+
+                <a
+                        href="tel:9108526149"
+                        class="care-contact"
+                >
+                    <span>☎</span>
+                    <div>
+                        <small>Call Us</small>
+                        <strong>9108526149</strong>
+                    </div>
+                </a>
+
+                <a
+                        href="mailto:support@medzonex.site"
+                        class="care-contact"
+                >
+                    <span>✉</span>
+                    <div>
+                        <small>Email</small>
+                        <strong>support@medzonex.site</strong>
+                    </div>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+     INVENTORY PAGE
+================================================== -->
+
+        <!-- NOTIFICATIONS PAGE -->
+    <section id="notificationsPage" class="app-page">
+        <div class="notifications-page-shell">
+
+            <header class="notifications-page-header">
+                <button
+                    type="button"
+                    id="notificationsBackBtn"
+                    class="mz-back"
+                    aria-label="Go back"
+                    title="Go back"
+                >←</button>
+
+                <div class="notifications-page-heading">
+                    <p class="dashboard-small-title">ACCOUNT UPDATES</p>
+                    <h1>Notifications</h1>
+                    <p class="notifications-page-subtitle">
+                        Your latest subscription and account updates.
+                    </p>
+                </div>
+
+                <div class="notifications-page-unread" aria-live="polite">
+                    <span id="notificationsPageUnreadCount">0</span>
+                    <small>Unread</small>
+                </div>
+            </header>
+
+            <div
+                id="notificationList"
+                class="notification-list notifications-page-list"
+                aria-live="polite"
+            >
+                <p class="notification-empty">Loading notifications...</p>
+            </div>
+
+        </div>
+    </section>
+
+<section
+            id="inventoryPage"
+            class="app-page"
+    >
+
+        <div class="inventory-shell">
+
+            <!-- INVENTORY HEADER -->
+            <header class="inventory-header">
+
+                <button type="button" class="mz-back" data-app-back aria-label="Go back" title="Go back">←</button>
+                <div>
+
+                    <p class="dashboard-small-title">
+                        MEDICINE MANAGEMENT
+                    </p>
+
+                    <h1>
+                        Inventory
+                    </h1>
+
+                    <p class="inventory-subtitle">
+                        Manage your medicines, stock and expiry.
+                    </p>
+
+                </div>
+
+                <div class="inventory-header-actions">
+
+                    <button
+                            type="button"
+                            id="refreshInventoryBtn"
+                            class="secondary-btn"
+                    >
+                        ↻ Refresh
+                    </button>
+
+                    <button
+                            type="button"
+                            id="addMedicineBtn"
+                            class="primary-btn"
+                    >
+                        + Add Medicine
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- INVENTORY MESSAGE -->
+
+            <div
+                    id="inventoryMessage"
+                    class="form-message"
+            ></div>
+
+
+            <!-- INVENTORY SUMMARY -->
+
+            <section class="inventory-summary-grid">
+
+                <div class="inventory-summary-card">
+
+                    <span class="inventory-summary-label">
+                        Total Medicines
+                    </span>
+
+                    <strong
+                            id="totalMedicines"
+                            class="inventory-summary-value"
+                    >
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="inventory-summary-card">
+
+                    <span class="inventory-summary-label">
+                        Stock Units
+                    </span>
+
+                    <strong
+                            id="totalStockUnits"
+                            class="inventory-summary-value"
+                    >
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="inventory-summary-card">
+
+                    <span class="inventory-summary-label">
+                        Stock Value
+                    </span>
+
+                    <strong
+                            id="totalStockValue"
+                            class="inventory-summary-value"
+                    >
+                        ₹0
+                    </strong>
+
+                </div>
+
+
+                <div class="inventory-summary-card warning">
+
+                    <span class="inventory-summary-label">
+                        Low Stock
+                    </span>
+
+                    <strong
+                            id="inventoryLowStockCount"
+                            class="inventory-summary-value"
+                    >
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="inventory-summary-card danger">
+
+                    <span class="inventory-summary-label">
+                        Expired
+                    </span>
+
+                    <strong
+                            id="expiredStockCount"
+                            class="inventory-summary-value"
+                    >
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="inventory-summary-card">
+
+                    <span class="inventory-summary-label">
+                        Expiring Soon
+                    </span>
+
+                    <strong
+                            id="expiringSoonCount"
+                            class="inventory-summary-value"
+                    >
+                        0
+                    </strong>
+
+                </div>
+
+            </section>
+
+
+            <!-- ADD / EDIT MEDICINE -->
+
+            <section
+                    id="inventoryFormSection"
+                    class="inventory-form-section"
+            >
+
+                <div class="inventory-section-header">
+
+                    <div>
+
+                        <span class="section-kicker">
+                            MEDICINE
+                        </span>
+
+                        <h2 id="inventoryFormTitle">
+                            Add Medicine
+                        </h2>
+
+                    </div>
+
+                    <button
+                            type="button"
+                            id="cancelMedicineBtn"
+                            class="text-btn"
+                    >
+                        Cancel
+                    </button>
+
+                </div>
+
+
+                <!-- OPENAI MEDICINE SCANNER -->
+
+                <div class="medicine-scanner-box">
+
+                    <div class="medicine-scanner-content">
+
+                        <div class="medicine-scanner-icon">
+                            📷
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Scan Medicine Package
+                            </strong>
+
+                            <p>
+                                Upload a clear photo of the medicine
+                                package and MedZoneX will read the
+                                visible medicine information.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <input
+                            type="file"
+                            id="medicineImageInput"
+                            accept="image/*"
+                            capture="environment"
+                            hidden
+                    >
+
+
+                    <button
+                            type="button"
+                            id="recognizeMedicineBtn"
+                            class="secondary-btn"
+                    >
+                        📷 Scan Medicine
+                    </button>
+
+
+                    <div
+                            id="medicineRecognitionStatus"
+                            class="otp-status"
+                    ></div>
+
+                </div>
+
+
+                <!-- MEDICINE FORM -->
+
+                <div class="inventory-form-grid">
+
+
+                    <!-- MEDICINE NAME -->
+
+                    <div class="form-group">
+
+                        <label for="medicineName">
+                            Medicine Name *
+                        </label>
+
+                        <input
+                                type="text"
+                                id="medicineName"
+                                placeholder="Enter medicine name"
+                                autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <!-- SALT / GENERIC NAME -->
+
+                    <div class="form-group">
+
+                        <label for="medicineSalt">
+                            Salt / Generic Name
+                        </label>
+
+                        <input
+                                type="text"
+                                id="medicineSalt"
+                                placeholder="e.g. Paracetamol"
+                                autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <!-- STRENGTH -->
+
+                    <div class="form-group">
+
+                        <label for="medicineStrength">
+                            Strength
+                        </label>
+
+                        <input
+                                type="text"
+                                id="medicineStrength"
+                                placeholder="e.g. 500 mg"
+                                autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <!-- MANUFACTURER -->
+
+                    <div class="form-group">
+
+                        <label for="medicineManufacturer">
+                            Manufacturer
+                        </label>
+
+                        <input
+                                type="text"
+                                id="medicineManufacturer"
+                                placeholder="Enter manufacturer"
+                                autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <!-- DOSAGE FORM -->
+
+                    <div class="form-group">
+
+                        <label for="medicineDosageForm">
+                            Dosage Form
+                        </label>
+
+                        <input
+                                type="text"
+                                id="medicineDosageForm"
+                                placeholder="e.g. Tablet, Syrup, Capsule"
+                                autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <!-- PACK SIZE -->
+
+                    <div class="form-group">
+
+                        <label for="medicinePackSize">
+                            Pack Size / Unit
+                        </label>
+
+                        <select id="medicinePackSize">
+                            <option value="">Select pack size / unit</option>
+                            <optgroup label="Solid Medicines">
+                                <option value="Piece">Piece</option>
+                                <option value="Tablet">Tablet</option>
+                                <option value="Capsule">Capsule</option>
+                                <option value="Strip">Strip</option>
+                                <option value="Blister">Blister</option>
+                            </optgroup>
+                            <optgroup label="Packaging">
+                                <option value="Box">Box</option>
+                                <option value="Pack">Pack</option>
+                                <option value="Bottle">Bottle</option>
+                                <option value="Sachet">Sachet</option>
+                            </optgroup>
+                            <optgroup label="Liquid Medicines">
+                                <option value="Syrup">Syrup</option>
+                                <option value="Drops">Drops</option>
+                                <option value="Suspension">Suspension</option>
+                            </optgroup>
+                            <optgroup label="Injections">
+                                <option value="Vial">Vial</option>
+                                <option value="Ampoule">Ampoule</option>
+                                <option value="Injection">Injection</option>
+                            </optgroup>
+                            <optgroup label="External Medicines">
+                                <option value="Tube">Tube</option>
+                                <option value="Cream">Cream</option>
+                                <option value="Ointment">Ointment</option>
+                                <option value="Gel">Gel</option>
+                            </optgroup>
+                            <optgroup label="Other Forms">
+                                <option value="Powder">Powder</option>
+                                <option value="Inhaler">Inhaler</option>
+                                <option value="Spray">Spray</option>
+                                <option value="Patches">Patches</option>
+                                <option value="Other">Other</option>
+                            </optgroup>
+                        </select>
+
+                    </div>
+
+
+                    <!-- BATCH -->
+
+                    <div class="form-group">
+
+                        <label for="medicineBatch">
+                            Batch Number
+                        </label>
+
+                        <input
+                                type="text"
+                                id="medicineBatch"
+                                placeholder="Enter batch number"
+                                autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <!-- EXPIRY -->
+
+                    <div class="form-group">
+
+                        <label for="medicineExpiry">
+                            Expiry Date *
+                        </label>
+
+                        <input
+                                type="date"
+                                id="medicineExpiry"
+                        >
+
+                    </div>
+
+
+                    <!-- PURCHASE PRICE -->
+
+                    <div class="form-group">
+
+                        <label for="medicinePurchasePrice">
+                            Purchase Price *
+                        </label>
+
+                        <input
+                                type="number"
+                                id="medicinePurchasePrice"
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                        >
+
+                    </div>
+
+
+                    <!-- SELLING PRICE -->
+
+                    <div class="form-group">
+
+                        <label for="medicineSellingPrice">
+                            Selling Price *
+                        </label>
+
+                        <input
+                                type="number"
+                                id="medicineSellingPrice"
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                        >
+
+                    </div>
+
+
+                    <!-- QUANTITY -->
+
+                    <div class="form-group">
+
+                        <label for="medicineQuantity">
+                            Quantity *
+                        </label>
+
+                        <input
+                                type="number"
+                                id="medicineQuantity"
+                                placeholder="0"
+                                min="0"
+                                step="1"
+                        >
+
+                    </div>
+
+
+                    <!-- MINIMUM STOCK -->
+
+                    <div class="form-group">
+
+                        <label for="medicineMinimumStock">
+                            Minimum Stock
+                        </label>
+
+                        <input
+                                type="number"
+                                id="medicineMinimumStock"
+                                placeholder="10"
+                                min="0"
+                                step="1"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- SAVE BUTTON -->
+
+                <div class="inventory-form-actions">
+
+                    <button
+                            type="button"
+                            id="saveMedicineBtn"
+                            class="primary-btn"
+                    >
+                        Save Medicine
+                    </button>
+
+                    <button
+                            type="button"
+                            id="cancelMedicineBtnBottom"
+                            class="secondary-btn"
+                    >
+                        Cancel
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- INVENTORY LIST -->
+
+            <section class="inventory-list-section">
+
+                <div class="inventory-section-header">
+
+                    <div>
+
+                        <span class="section-kicker">
+                            STOCK
+                        </span>
+
+                        <h2>
+                            Medicine Inventory
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SEARCH -->
+
+                <div class="inventory-toolbar">
+
+                    <div class="inventory-search-box">
+
+                        <span>
+                            🔍
+                        </span>
+
+                        <input
+                                type="search"
+                                id="inventorySearch"
+                                placeholder="Search medicine, salt, batch or manufacturer..."
+                                autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <div class="inventory-filters">
+
+                        <button
+                                type="button"
+                                id="showAllInventoryBtn"
+                                class="inventory-filter-btn active"
+                        >
+                            All
+                        </button>
+
+                        <button
+                                type="button"
+                                id="showLowStockBtn"
+                                class="inventory-filter-btn"
+                        >
+                            Low Stock
+                        </button>
+
+                        <button
+                                type="button"
+                                id="showExpiredStockBtn"
+                                class="inventory-filter-btn"
+                        >
+                            Expired
+                        </button>
+
+                        <button
+                                type="button"
+                                id="showExpiringSoonBtn"
+                                class="inventory-filter-btn"
+                        >
+                            Expiring Soon
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LIST -->
+
+                <div
+                        id="inventoryList"
+                        class="inventory-list"
+                >
+
+                    <div class="empty-dashboard">
+
+                        <span>
+                            ▦
+                        </span>
+
+                        <p>
+                            No medicines in inventory
+                        </p>
+
+                        <small>
+                            Add your first medicine to start managing
+                            your pharmacy stock.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- MEDICINE DETAILS PANEL -->
+            <section id="medicineDetailsPanel" class="medicine-details-panel" hidden>
+                <div class="medicine-details-toolbar">
+                    <button type="button" id="medicineDetailsBackBtn"
+                        class="details-back-arrow" aria-label="Back to inventory" title="Back to inventory">
+                        ←
+                    </button>
+
+                    <div class="medicine-details-toolbar-actions">
+                        <div class="details-document-actions">
+                            <button type="button" id="medicineDetailsPrintBtn" class="secondary-btn">
+                                Print / Save PDF
+                            </button>
+                        </div>
+                        <div class="details-edit-actions">
+                            <button type="button" id="medicineDetailsEditBtn" class="primary-btn">
+                                Edit
+                            </button>
+                            <button type="button" id="medicineDetailsDeleteBtn" class="details-delete-btn">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <article id="medicineDetailsDocument" class="medicine-details-document">
+                    <header class="medicine-details-document-header">
+                        <div>
+                            <p class="section-kicker">MEDZONEX · INVENTORY RECORD</p>
+                            <h1 id="detailsMedicineName">Medicine Details</h1>
+                            <p id="detailsMedicineSalt" class="medicine-details-subtitle">—</p>
+                        </div>
+                        <div class="medicine-details-record-id">
+                            <span>Record ID</span>
+                            <strong id="detailsMedicineId">—</strong>
+                        </div>
+                    </header>
+
+                    <div id="detailsMedicineStatuses" class="medicine-details-statuses"></div>
+
+                    <section class="medicine-details-group">
+                        <h2>Medicine Information</h2>
+                        <div class="medicine-details-grid">
+                            <div><span>Strength</span><strong id="detailsStrength">—</strong></div>
+                            <div><span>Dosage Form</span><strong id="detailsDosageForm">—</strong></div>
+                            <div><span>Pack Size</span><strong id="detailsPackSize">—</strong></div>
+                            <div><span>Manufacturer</span><strong id="detailsManufacturer">—</strong></div>
+                            <div><span>Batch Number</span><strong id="detailsBatch">—</strong></div>
+                            <div><span>Date Added</span><strong id="detailsCreatedAt">—</strong></div>
+                            <div><span>Expiry Date</span><strong id="detailsExpiry">—</strong></div>
+                        </div>
+                    </section>
+
+                    <section class="medicine-details-group">
+                        <h2>Stock & Pricing</h2>
+                        <div class="medicine-details-grid">
+                            <div><span>Available Quantity</span><strong id="detailsQuantity">—</strong></div>
+                            <div><span>Minimum Stock</span><strong id="detailsMinimumStock">—</strong></div>
+                            <div><span>Purchase Price</span><strong id="detailsPurchasePrice">—</strong></div>
+                            <div><span>Selling Price</span><strong id="detailsSellingPrice">—</strong></div>
+                            <div><span>Stock Value (Purchase)</span><strong id="detailsStockValue">—</strong></div>
+                            <div><span>Potential Sales Value</span><strong id="detailsSalesValue">—</strong></div>
+                        </div>
+                    </section>
+
+                    <footer class="medicine-details-document-footer">
+                        Generated from the MedZoneX inventory record. Verify medicine and expiry details before dispensing.
+                    </footer>
+                </article>
+            </section>
+
+            <!-- BACK TO DASHBOARD -->
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+     BILLING PAGE
+================================================== -->
+
+    <section
+            id="billingPage"
+            class="app-page"
+    >
+
+        <div class="inventory-shell">
+
+            <header class="inventory-header">
+
+                <button type="button" class="mz-back" data-app-back aria-label="Go back" title="Go back">←</button>
+                <div>
+
+                    <p class="dashboard-small-title">
+                        SALES MANAGEMENT
+                    </p>
+
+                    <h1>
+                        Billing
+                    </h1>
+
+                    <p class="inventory-subtitle">
+                        Create and manage customer bills.
+                    </p>
+
+                </div>
+
+            </header>
+
+
+            <!-- =================================================
+                 BILLING MESSAGE
+            ================================================== -->
+
+            <div
+                    id="billingMessage"
+                    class="inventory-message"
+                    style="display:none;"
+            ></div>
+
+
+            <!-- =================================================
+                 CUSTOMER DETAILS
+            ================================================== -->
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                    <span class="section-kicker">
+                        CUSTOMER
+                    </span>
+
+                        <h2>
+                            Customer Details
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="inventory-form-grid">
+
+                    <div class="inventory-form-field">
+
+                        <label for="billingCustomerName">
+                            Customer Name
+                        </label>
+
+                        <input
+                                type="text"
+                                id="billingCustomerName"
+                                placeholder="Enter customer name"
+                        >
+
+                    </div>
+
+
+                    <div class="inventory-form-field">
+
+                        <label for="billingCustomerMobile">
+                            Mobile Number
+                        </label>
+
+                        <input
+                                type="tel"
+                                id="billingCustomerMobile"
+                                placeholder="Enter mobile number"
+                                maxlength="10"
+                        >
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 MEDICINE SEARCH
+            ================================================== -->
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                    <span class="section-kicker">
+                        MEDICINES
+                    </span>
+
+                        <h2>
+                            Add Medicines
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="inventory-form-grid">
+
+                    <div
+                            class="inventory-form-field"
+                            style="grid-column: 1 / -1;"
+                    >
+
+                        <label for="billingMedicineSearch">
+                            Search Medicine
+                        </label>
+
+                        <input
+                                type="text"
+                                id="billingMedicineSearch"
+                                placeholder="Search medicine by name, salt, manufacturer or batch..."
+                                autocomplete="off"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Search Results -->
+
+                <div
+                        id="billingMedicineResults"
+                        class="inventory-list"
+                        style="margin-top:20px;"
+                ></div>
+
+
+                <!-- Selected Medicine -->
+
+                <div
+                        id="billingSelectedMedicine"
+                        style="display:none; margin-top:24px;"
+                >
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                        <span class="section-kicker">
+                            SELECTED MEDICINE
+                        </span>
+
+                            <h3 id="billingSelectedMedicineName">
+                                Medicine
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="inventory-form-grid">
+
+                        <div class="inventory-form-field">
+
+                            <label>
+                                Available Stock
+                            </label>
+
+                            <input
+                                    type="text"
+                                    id="billingAvailableStock"
+                                    readonly
+                            >
+
+                        </div>
+
+
+                        <div class="inventory-form-field">
+
+                            <label>
+                                Selling Price
+                            </label>
+
+                            <input
+                                    type="number"
+                                    id="billingMedicinePrice"
+                                    min="0"
+                                    step="0.01"
+                                    readonly
+                            >
+
+                        </div>
+
+
+                        <div class="inventory-form-field">
+
+                            <label for="billingMedicineQuantity">
+                                Quantity
+                            </label>
+
+                            <input
+                                    type="number"
+                                    id="billingMedicineQuantity"
+                                    min="1"
+                                    step="1"
+                                    value="1"
+                            >
+
+                        </div>
+
+
+                        <div class="inventory-form-field">
+
+                            <label>
+                                Total
+                            </label>
+
+                            <input
+                                    type="text"
+                                    id="billingMedicineTotal"
+                                    readonly
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                            style="
+                            display:flex;
+                            gap:12px;
+                            flex-wrap:wrap;
+                            margin-top:20px;
+                        "
+                    >
+
+                        <button
+                                type="button"
+                                id="addMedicineToBillBtn"
+                                class="primary-btn"
+                        >
+                            + Add to Bill
+                        </button>
+
+                        <button
+                                type="button"
+                                id="cancelSelectedMedicineBtn"
+                                class="secondary-btn"
+                        >
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 BILL ITEMS
+            ================================================== -->
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                    <span class="section-kicker">
+                        BILL
+                    </span>
+
+                        <h2>
+                            Bill Items
+                        </h2>
+
+                    </div>
+
+                    <div>
+
+                    <span
+                            id="billingItemCount"
+                            class="section-kicker"
+                    >
+                        0 ITEMS
+                    </span>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                        id="billingItemsContainer"
+                        class="inventory-list"
+                >
+
+                    <div class="inventory-empty">
+
+                        <div class="inventory-empty-icon">
+                            🧾
+                        </div>
+
+                        <h3>
+                            No medicines added
+                        </h3>
+
+                        <p>
+                            Search and add medicines to create this bill.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 BILL SUMMARY
+            ================================================== -->
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                    <span class="section-kicker">
+                        PAYMENT
+                    </span>
+
+                        <h2>
+                            Bill Summary
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="inventory-form-grid">
+
+                    <div class="inventory-form-field">
+
+                        <label for="billingDiscount">
+                            Discount (₹)
+                        </label>
+
+                        <input
+                                type="number"
+                                id="billingDiscount"
+                                min="0"
+                                step="0.01"
+                                value="0"
+                                placeholder="0.00"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div
+                        style="
+                        margin-top:25px;
+                        display:flex;
+                        flex-direction:column;
+                        gap:12px;
+                        max-width:500px;
+                        margin-left:auto;
+                    "
+                >
+
+                    <div
+                            style="
+                            display:flex;
+                            justify-content:space-between;
+                            gap:20px;
+                        "
+                    >
+
+                    <span>
+                        Subtotal
+                    </span>
+
+                        <strong id="billingSubtotal">
+                            ₹0.00
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                            style="
+                            display:flex;
+                            justify-content:space-between;
+                            gap:20px;
+                        "
+                    >
+
+                    <span>
+                        Discount
+                    </span>
+
+                        <strong id="billingDiscountAmount">
+                            ₹0.00
+                        </strong>
+
+                    </div>
+
+
+                    <hr>
+
+
+                    <div
+                            style="
+                            display:flex;
+                            justify-content:space-between;
+                            gap:20px;
+                            font-size:20px;
+                        "
+                    >
+
+                        <strong>
+                            Grand Total
+                        </strong>
+
+                        <strong id="billingGrandTotal">
+                            ₹0.00
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Bill Actions -->
+                <div
+                        style="
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap;
+        margin-top:30px;
+    "
+                >
+                    <button
+                            type="button"
+                            id="saveBillBtn"
+                            class="primary-btn"
+                    >
+                        SELL
+                    </button>
+
+                    <button
+                            type="button"
+                            id="sellShareBillBtn"
+                            class="primary-btn"
+                    >
+                        SELL & SHARE BILL
+                    </button>
+
+                    <p id="sellShareHint" class="sell-share-hint">ℹ Mobile number is mandatory for sharing the invoice.</p>
+
+                    <button
+                            type="button"
+                            id="clearBillBtn"
+                            class="secondary-btn"
+                    >
+                        CLEAR BILL
+                    </button>
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 BACK
+            ================================================== -->
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         PURCHASES PAGE
+    ================================================== -->
+
+    <section
+            id="purchasePage"
+            class="app-page"
+    >
+
+        <div class="inventory-shell">
+
+            <header class="inventory-header">
+
+                <button type="button" class="mz-back" data-app-back aria-label="Go back" title="Go back">←</button>
+                <div>
+                    <p class="dashboard-small-title">
+                        STOCK MANAGEMENT
+                    </p>
+
+                    <h1>
+                        Purchases
+                    </h1>
+
+                    <p class="inventory-subtitle">
+                        Manage medicine purchases and supplier stock.
+                    </p>
+                </div>
+
+            </header>
+
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <span class="section-kicker">
+                            PURCHASES
+                        </span>
+
+                        <h2>
+                            Purchase Management
+                        </h2>
+                    </div>
+
+                </div>
+
+                
+                <div class="mz-purchase-layout">
+                    <div class="mz-purchase-grid">
+                        <section class="mz-purchase-card">
+                            <h3>Supplier Details</h3>
+                            <label for="purchaseSupplier">Existing Supplier</label>
+                            <select id="purchaseSupplier"><option value="">Select supplier</option></select>
+                            <label for="purchaseSupplierName">Supplier Name *</label>
+                            <input id="purchaseSupplierName" type="text" placeholder="Supplier name">
+                            <label for="purchaseSupplierPhone">Supplier Phone</label>
+                            <input id="purchaseSupplierPhone" type="tel" placeholder="Mobile number">
+                            <label for="purchaseDate">Purchase Date *</label>
+                            <input id="purchaseDate" type="date">
+                            <label for="purchaseReference">Invoice / Reference Number</label>
+                            <input id="purchaseReference" type="text" placeholder="Invoice number">
+                            <label for="purchasePaymentMethod">Payment Method</label>
+                            <select id="purchasePaymentMethod">
+                                <option value="cash">Cash</option>
+                                <option value="upi">UPI</option>
+                                <option value="bank">Bank Transfer</option>
+                                <option value="card">Card</option>
+                                <option value="credit">Credit</option>
+                            </select>
+                        </section>
+
+                        <section class="mz-purchase-card">
+                            <h3>Add Medicine</h3>
+                            <label for="purchaseMedicineSearch">Search Existing Medicine</label>
+                            <input id="purchaseMedicineSearch" type="search" placeholder="Search medicine, salt or batch">
+                            <div id="purchaseMedicineResults" class="purchase-search-results"></div>
+                            <div class="mz-purchase-fields">
+                                <div><label for="purchaseMedicineName">Medicine Name *</label><input id="purchaseMedicineName" type="text"></div>
+                                <div><label for="purchaseMedicineSalt">Salt / Composition</label><input id="purchaseMedicineSalt" type="text"></div>
+                                <div><label for="purchaseMedicineManufacturer">Manufacturer</label><input id="purchaseMedicineManufacturer" type="text"></div>
+                                <div><label for="purchaseMedicineBatch">Batch Number *</label><input id="purchaseMedicineBatch" type="text"></div>
+                                <div><label for="purchaseMedicineExpiry">Expiry Date *</label><input id="purchaseMedicineExpiry" type="date"></div>
+                                <div><label for="purchaseMedicinePurchasePrice">Purchase Price *</label><input id="purchaseMedicinePurchasePrice" type="number" min="0" step="0.01"></div>
+                                <div><label for="purchaseMedicineSellingPrice">Selling Price *</label><input id="purchaseMedicineSellingPrice" type="number" min="0" step="0.01"></div>
+                                <div><label for="purchaseMedicineQuantity">Quantity *</label><input id="purchaseMedicineQuantity" type="number" min="1" step="1"></div>
+                            </div>
+                            <button id="addPurchaseItemBtn" type="button" class="primary-btn">+ Add Medicine</button>
+                        </section>
+                    </div>
+
+                    <section class="mz-purchase-card">
+                        <h3>Purchase Items</h3>
+                        <div id="purchaseItemsList"><div class="purchase-empty">No medicines added.</div></div>
+                    </section>
+
+                    <section class="mz-purchase-card">
+                        <h3>Payment Summary</h3>
+                        <div class="mz-purchase-total-row"><span>Subtotal</span><strong id="purchaseSubtotal">₹0.00</strong></div>
+                        <label for="purchaseDiscount">Discount (₹)</label>
+                        <input id="purchaseDiscount" type="number" min="0" step="0.01" value="0">
+                        <div class="mz-purchase-total-row"><span>Discount</span><strong id="purchaseDiscountAmount">₹0.00</strong></div>
+                        <div class="mz-purchase-total-row"><span>Grand Total</span><strong id="purchaseGrandTotal">₹0.00</strong></div>
+                        <label for="purchasePaidAmount">Amount Paid (₹)</label>
+                        <input id="purchasePaidAmount" type="number" min="0" step="0.01" value="0">
+                        <div class="mz-purchase-total-row"><span>Balance Due</span><strong id="purchaseBalance">₹0.00</strong></div>
+                        <div id="purchaseMessage" class="purchase-message" role="status"></div>
+                        <div class="mz-purchase-actions">
+                            <button id="clearPurchaseBtn" type="button" class="secondary-btn">Clear Form</button>
+                            <button id="savePurchaseBtn" type="button" class="primary-btn">Save Purchase</button>
+                        </div>
+                    </section>
+
+                    <section class="mz-purchase-card">
+                        <div class="mz-purchase-history-heading">
+                            <h3>Purchase History</h3>
+                            <button id="refreshPurchaseHistoryBtn" type="button" class="secondary-btn">Refresh</button>
+                        </div>
+                        <div id="purchaseHistoryList">Purchase history will appear here.</div>
+                    </section>
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         CUSTOMERS PAGE
+    ================================================== -->
+
+    <section
+            id="customersPage"
+            class="app-page"
+    >
+
+        <div class="inventory-shell">
+
+            <header class="inventory-header">
+
+                <div>
+                    <p class="dashboard-small-title">
+                        CUSTOMER MANAGEMENT
+                    </p>
+
+                    <h1>
+                        Customers
+                    </h1>
+
+                    <p class="inventory-subtitle">
+                        Manage your pharmacy customers.
+                    </p>
+                </div>
+
+            </header>
+
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <span class="section-kicker">
+                            CUSTOMERS
+                        </span>
+
+                        <h2>
+                            Customer Management
+                        </h2>
+                    </div>
+
+                </div>
+
+                <div class="empty-dashboard">
+
+                    <span>♙</span>
+
+                    <p>
+                        Customer Management
+                    </p>
+
+                    <small>
+                        Your customer workspace will appear here.
+                    </small>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         PROFILE PAGE
+    ================================================== -->
+
+    <section
+            id="profilePage"
+            class="app-page"
+    >
+
+        <div class="inventory-shell">
+
+            <header class="inventory-header">
+
+                <button type="button" class="mz-back" data-app-back aria-label="Go back" title="Go back">←</button>
+                <div>
+                    <p class="dashboard-small-title">
+                        ACCOUNT
+                    </p>
+
+                    <h1>
+                        Profile
+                    </h1>
+
+                    <p class="inventory-subtitle">
+                        Manage your MedZoneX account profile.
+                    </p>
+                </div>
+
+            </header>
+
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <span class="section-kicker">
+                            PROFILE
+                        </span>
+
+                        <h2>
+                            Account Profile
+                        </h2>
+                    </div>
+
+                </div>
+
+                
+
+<div id="profileViewPanel" class="mz-profile-view">
+
+  <div class="mz-profile-view-header">
+    <div>
+      <span class="section-kicker">YOUR ACCOUNT</span>
+      <h2>Pharmacy Profile</h2>
+      <p>Your registered pharmacy information.</p>
+    </div>
+    <button type="button" id="editProfileBtn" class="mz-edit-profile-btn">
+      ✎ Edit Profile
+    </button>
+  </div>
+
+  <div class="mz-profile-identity">
+    <div class="mz-profile-avatar" id="mzProfileAvatar">M</div>
+    <div>
+      <h2 id="viewStoreName">Your Pharmacy</h2>
+      <p id="viewOwnerName">Owner details not added</p>
+      <span id="viewProfileEmail"></span>
+    </div>
+  </div>
+
+  <div class="mz-profile-view-grid">
+    <div class="mz-profile-detail"><small>Mobile Number</small><strong id="viewPhone"></strong></div>
+    <div class="mz-profile-detail"><small>Pharmacy Address</small><strong id="viewAddress"></strong></div>
+    <div class="mz-profile-detail"><small>City</small><strong id="viewCity"></strong></div>
+    <div class="mz-profile-detail"><small>State</small><strong id="viewState"></strong></div>
+    <div class="mz-profile-detail"><small>PIN Code</small><strong id="viewPincode"></strong></div>
+    <div class="mz-profile-detail"><small>GSTIN</small><strong id="viewGSTIN"></strong></div>
+    <div class="mz-profile-detail"><small>Drug Licence Number</small><strong id="viewDrugLicence"></strong></div>
+    <div class="mz-profile-detail"><small>Licence Expiry</small><strong id="viewLicenceExpiry"></strong></div>
+  </div>
+</div>
+
+<div id="profileEditPanel" style="display:none;">
+<div class="mz-account-layout">
+    <section class="mz-account-card">
+        <h3>Pharmacy Information</h3>
+        <p class="mz-account-description">Your pharmacy details used across your account.</p>
+
+        <div class="mz-account-fields">
+            <div>
+                <label for="profileStoreName">Pharmacy / Store Name *</label>
+                <input id="profileStoreName" type="text" required placeholder="Pharmacy name">
+            </div>
+
+            <div>
+                <label for="profileOwnerName">Owner Name</label>
+                <input id="profileOwnerName" type="text" placeholder="Owner full name">
+            </div>
+
+            <div>
+                <label for="profilePhone">Mobile Number</label>
+                <input id="profilePhone" type="tel" maxlength="15" placeholder="Mobile number">
+            </div>
+
+            <div>
+                <label for="profileEmail">Registered Email</label>
+                <input id="profileEmail" type="email" readonly>
+            </div>
+
+            <div class="mz-account-full">
+                <label for="profileAddress">Pharmacy Address</label>
+                <textarea id="profileAddress" rows="3" placeholder="Complete pharmacy address"></textarea>
+            </div>
+
+            <div>
+                <label for="profileCity">City</label>
+                <input id="profileCity" type="text">
+            </div>
+
+            <div>
+                <label for="profileState">State</label>
+                <input id="profileState" type="text">
+            </div>
+
+            <div>
+                <label for="profilePincode">PIN Code</label>
+                <input id="profilePincode" type="text" maxlength="6" inputmode="numeric">
+            </div>
+        </div>
+    </section>
+
+    <section class="mz-account-card">
+        <h3>Business & Licence Details</h3>
+
+        <div class="mz-account-fields">
+            <div>
+                <label for="profileGSTIN">GSTIN</label>
+                <input id="profileGSTIN" type="text" maxlength="15" placeholder="15-character GSTIN">
+            </div>
+
+            <div>
+                <label for="profileDrugLicence">Drug Licence Number</label>
+                <input id="profileDrugLicence" type="text" placeholder="Licence number">
+            </div>
+
+            <div>
+                <label for="profileLicenceExpiry">Drug Licence Expiry</label>
+                <input id="profileLicenceExpiry" type="date">
+            </div>
+        </div>
+
+        <div id="profileMessage" class="mz-account-message" role="status"></div>
+
+        
+<div class="mz-profile-form-actions">
+  <button id="cancelProfileBtn" type="button" class="mz-cancel-profile-btn">Cancel</button>
+  <button id="saveProfileBtn" type="button" class="primary-btn">Save Profile</button>
+</div>
+    </section>
+</div>
+</div>
+
+
+            </section>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         SETTINGS PAGE
+    ================================================== -->
+
+    <section
+            id="settingsPage"
+            class="app-page"
+    >
+
+        <div class="inventory-shell">
+
+            <header class="inventory-header">
+
+                <button type="button" class="mz-back" data-app-back aria-label="Go back" title="Go back">←</button>
+                <div>
+                    <p class="dashboard-small-title">
+                        MEDZONEX
+                    </p>
+
+                    <h1>
+                        Settings
+                    </h1>
+
+                    <p class="inventory-subtitle">
+                        Manage your MedZoneX preferences.
+                    </p>
+                </div>
+
+            </header>
+
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <span class="section-kicker">
+                            SETTINGS
+                        </span>
+
+                        <h2>
+                            Application Settings
+                        </h2>
+                    </div>
+
+                </div>
+
+                
+<div class="mz-account-layout">
+
+    <section class="mz-account-card">
+        <h3>Inventory Alerts</h3>
+
+        <div class="mz-setting-row">
+            <div>
+                <strong>Low Stock Alert</strong>
+                <small>Save your preferred low-stock threshold.</small>
+            </div>
+            <input id="settingLowStockEnabled" type="checkbox" checked>
+        </div>
+
+        <label for="settingLowStockThreshold">Low Stock Threshold (units)</label>
+        <input id="settingLowStockThreshold" type="number" min="0" step="1" value="10">
+
+        <div class="mz-setting-row">
+            <div>
+                <strong>Expiry Alert</strong>
+                <small>Save how early you want expiry alerts.</small>
+            </div>
+            <input id="settingExpiryEnabled" type="checkbox" checked>
+        </div>
+
+        <label for="settingExpiryDays">Expiry Alert Before (days)</label>
+        <input id="settingExpiryDays" type="number" min="1" max="365" value="90">
+    </section>
+
+    <section class="mz-account-card">
+        <h3>Invoice Preferences</h3>
+
+        <label for="settingInvoicePrefix">Invoice Prefix</label>
+        <input id="settingInvoicePrefix" type="text" maxlength="20" value="MZX">
+
+        <label for="settingInvoiceStart">Starting Invoice Number</label>
+        <input id="settingInvoiceStart" type="number" min="1" step="1" value="1">
+
+        <div class="mz-setting-row">
+            <div>
+                <strong>Show Pharmacy Address on Invoice</strong>
+                <small>Save address display preference.</small>
+            </div>
+            <input id="settingInvoiceAddress" type="checkbox" checked>
+        </div>
+
+        <div class="mz-setting-row">
+            <div>
+                <strong>Auto Print Invoice</strong>
+                <small>Save your preferred print setting.</small>
+            </div>
+            <input id="settingAutoPrint" type="checkbox">
+        </div>
+    </section>
+
+    <section class="mz-account-card">
+        <h3>Tax Preferences</h3>
+
+        <label for="settingDefaultGST">Default GST Rate (%)</label>
+        <select id="settingDefaultGST">
+            <option value="0">0%</option>
+            <option value="5">5%</option>
+            <option value="12">12%</option>
+            <option value="18">18%</option>
+            <option value="28">28%</option>
+        </select>
+
+        <small class="mz-account-description">
+            This saves a preference only. It does not change billing tax calculations.
+        </small>
+    </section>
+
+    <section class="mz-account-card">
+        <div id="settingsMessage" class="mz-account-message" role="status"></div>
+
+        <button id="saveSettingsBtn" type="button" class="primary-btn">
+            Save Settings
+        </button>
+    </section>
+</div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         SUBSCRIPTION PAGE
+    ================================================== -->
+
+    <section
+            id="subscriptionPage"
+            class="app-page"
+    >
+
+        <div class="inventory-shell">
+
+            <header class="inventory-header">
+
+                <button type="button" class="mz-back" data-subscription-back aria-label="Go back" title="Go back">←</button>
+
+<div>
+
+                    <p class="dashboard-small-title">
+                        MEDZONEX SUBSCRIPTION
+                    </p>
+
+                    <h1>
+                        Choose Your Plan
+                    </h1>
+
+                    <p class="inventory-subtitle">
+                        Continue using MedZoneX by selecting a subscription plan.
+                    </p>
+
+                </div>
+
+            
+                
+
+            
+
+                <button
+                        type="button"
+                        class="sidebar-item logout-item"
+                        id="subscriptionLogoutBtn"
+                        style="width:auto; flex-shrink:0;"
+                >
+                    <span class="sidebar-icon">↪</span>
+                    <span>Logout</span>
+                </button>
+
+            </header>
+
+
+                
+
+            <!-- CUSTOMER PHONE -->
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                    <span class="section-kicker">
+                        CUSTOMER DETAILS
+                    </span>
+
+                        <h2>
+                            Payment Information
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label for="subscriptionPhone">
+                        Mobile Number
+                    </label>
+
+                    <input
+                            type="tel"
+                            id="subscriptionPhone"
+                            maxlength="10"
+                            inputmode="numeric"
+                            placeholder="Enter 10-digit mobile number"
+                    >
+
+                </div>
+
+
+                <div
+                        id="subscriptionMessage"
+                        class="form-message"
+                        aria-live="polite"
+                ></div>
+
+            </section>
+
+
+            <!-- PLANS -->
+
+            <section class="dashboard-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                    <span class="section-kicker">
+                        SUBSCRIPTION PLANS
+                    </span>
+
+                        <h2>
+                            Select a Plan
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="quick-actions-grid">
+
+
+                    <!-- MONTHLY -->
+
+                    <div class="dashboard-panel">
+
+                    <span class="section-kicker">
+                        MONTHLY
+                    </span>
+
+                        <h2>
+                            ₹449
+                        </h2>
+
+                        <p>
+                            Per month
+                        </p>
+
+                        <button
+                                type="button"
+                                class="primary-btn full-btn subscription-plan-btn"
+                                data-plan="monthly"
+                        >
+                            Subscribe
+                        </button>
+
+                    </div>
+
+
+                    <!-- 3 MONTHS -->
+
+                    <div class="dashboard-panel">
+
+                    <span class="section-kicker">
+                        3 MONTHS
+                    </span>
+
+                        <h2>
+                            ₹1,200
+                        </h2>
+
+                        <p>
+                            ₹400/month
+                        </p>
+
+                        <button
+                                type="button"
+                                class="primary-btn full-btn subscription-plan-btn"
+                                data-plan="threeMonth"
+                        >
+                            Subscribe
+                        </button>
+
+                    </div>
+
+
+                    <!-- 6 MONTHS -->
+
+                    <div class="dashboard-panel">
+
+                    <span class="section-kicker">
+                        6 MONTHS
+                    </span>
+
+                        <h2>
+                            ₹2,274
+                        </h2>
+
+                        <p>
+                            ₹379/month
+                        </p>
+
+                        <button
+                                type="button"
+                                class="primary-btn full-btn subscription-plan-btn"
+                                data-plan="sixMonth"
+                        >
+                            Subscribe
+                        </button>
+
+                    </div>
+
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         TERMS MODAL
+    ================================================== -->
+
+    <div
+            id="termsModal"
+            class="modal"
+    >
+
+        <div class="modal-card">
+
+            <button
+                    type="button"
+                    class="modal-close"
+                    data-close-modal="termsModal"
+            >
+                ×
+            </button>
+
+            <h2>
+                Terms & Conditions
+            </h2>
+
+            <p>
+                By using MedZoneX, you agree to use the service
+                lawfully and responsibly.
+            </p>
+
+            <p>
+                MedZoneX is a software platform intended to assist
+                pharmacy and store management. Users remain
+                responsible for the accuracy of their business data
+                and compliance with applicable laws.
+            </p>
+
+            <p>
+                Subscription payments are subject to the applicable
+                billing terms. Payments are non-refundable unless
+                otherwise required by applicable law.
+            </p>
+
+            <p>
+                MedZoneX may update these terms when necessary.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         PRIVACY MODAL
+    ================================================== -->
+
+    <div
+            id="privacyModal"
+            class="modal"
+    >
+
+        <div class="modal-card">
+
+            <button
+                    type="button"
+                    class="modal-close"
+                    data-close-modal="privacyModal"
+            >
+                ×
+            </button>
+
+            <h2>
+                Privacy Policy
+            </h2>
+
+            <p>
+                MedZoneX collects information necessary to provide
+                authentication and software services.
+            </p>
+
+            <p>
+                Account information may include your email address,
+                store information and authentication-related data.
+            </p>
+
+            <p>
+                Information is used to provide, secure and improve
+                the MedZoneX service.
+            </p>
+
+            <p>
+                MedZoneX handles personal information in accordance
+                with applicable privacy and data-protection laws.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script src="js/html2pdf.bundle.min.js"></script>
+
+<script
+        type="module"
+        src="js/app.js"
+></script>
+
+<script
+        type="module"
+        src="js/inventory.js"
+></script>
+
+<script
+        type="module"
+        src="js/billing.js"
+></script>
+
+<script
+        type="module"
+        src="js/subscription.js"
+></script>
+
+<script type="module" src="js/sales.js"></script>
+
+
+<script type="module" src="js/purchases.js"></script>
+
+<script type="module" src="js/profile-settings.js"></script>
+
+</body>
+</html>

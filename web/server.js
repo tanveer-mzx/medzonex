@@ -985,6 +985,60 @@ app.post(
 );
 
 
+
+ // WEBSITE STUDIO - CUSTOMER NEGOTIATED OFFERS
+app.get("/api/website-studio/negotiated-offers", async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization || "";
+        const token = authHeader.startsWith("Bearer ")
+            ? authHeader.slice(7)
+            : null;
+
+        if (!token || !websiteStudioAuth) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication required."
+            });
+        }
+
+        const decoded = await websiteStudioAuth.verifyIdToken(token);
+        const user = await websiteStudioAuth.getUser(decoded.uid);
+
+        const offers = await websiteStudioFirestoreREST.findAllByField(
+            "websiteStudioNegotiatedOffers",
+            "userUid",
+            user.uid
+        );
+
+        const safeOffers = (offers || [])
+            .map(item => ({
+                offerId: item.id,
+                amount: Number(item.data.amount || 0),
+                currency: item.data.currency || "INR",
+                status: item.data.status || "Pending",
+                createdAt: item.data.createdAt || 0,
+                updatedAt: item.data.updatedAt || 0
+            }))
+            .filter(item =>
+                Number.isSafeInteger(item.amount) &&
+                item.amount > 0 &&
+                ["Pending", "Processing"].includes(item.status)
+            )
+            .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+
+        return res.json({
+            success: true,
+            offers: safeOffers
+        });
+    } catch (error) {
+        console.error("Negotiated offers fetch error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch negotiated offers."
+        });
+    }
+});
+
 // WEBSITE STUDIO - DIRECT REQUEST DISABLED (PAYMENT REQUIRED)
 app.post("/api/website-studio/website-requests", (req, res) => {
     return res.status(403).json({
@@ -1023,6 +1077,10 @@ app.get("/api/website-studio/website-requests", async (req, res) => {
                 requestId: item.data.requestId || item.id,
                 brandName: item.data.brandName || "",
                 websiteType: item.data.websiteType || "",
+                packageId: item.data.packageId || "",
+                packageName: item.data.packageName || "",
+                paymentAmount: Number(item.data.paymentAmount || 0),
+                paymentStatus: item.data.paymentStatus || "",
                 status: item.data.status || "Pending",
                 createdAt: item.data.createdAt || 0,
                 updatedAt: item.data.updatedAt || 0
@@ -1147,6 +1205,307 @@ app.post("/api/website-studio/create-payment-order", async (req, res) => {
     }
 });
 
+
+app.post("/api/website-studio/negotiated-offers/create-payment-order", async (req, res) => {
+    let acquiredLockId = null;
+
+    try {
+        const authHeader = req.headers.authorization || "";
+        const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+
+        if (!token || !websiteStudioAuth || !razorpay || !RAZORPAY_KEY_SECRET) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication or payment setup unavailable."
+            });
+        }
+
+        const decoded = await websiteStudioAuth.verifyIdToken(token);
+        const user = await websiteStudioAuth.getUser(decoded.uid);
+
+        const { offerId, brandName, websiteType, mobile, details } = req.body || {};
+
+        if (
+            typeof offerId !== "string" ||
+            !/^[a-f0-9-]{36}$/i.test(offerId) ||
+            typeof brandName !== "string" ||
+            !brandName.trim() ||
+            brandName.trim().length > 100 ||
+            typeof websiteType !== "string" ||
+            typeof mobile !== "string" ||
+            !/^[0-9+()\-\s]{8,20}$/.test(mobile.trim()) ||
+            typeof details !== "string" ||
+            details.length > 1500
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide valid offer and website request details."
+            });
+        }
+
+        const allowedTypes = [
+            "Restaurant / Cafe",
+            "Medical Store Management",
+            "Grocery Shop",
+            "Business Website",
+            "Personal / Portfolio Website",
+            "E-commerce Website",
+            "Other"
+        ];
+
+        if (!allowedTypes.includes(websiteType)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a valid website type."
+            });
+        }
+
+        const offerResult = await websiteStudioFirestoreREST.get(
+            "websiteStudioNegotiatedOffers",
+            offerId
+        );
+
+        if (
+            !offerResult.exists ||
+            offerResult.data.userUid !== user.uid ||
+            !Number.isSafeInteger(offerResult.data.amount) ||
+            offerResult.data.amount < 1 ||
+            offerResult.data.amount > 1000000 ||
+            offerResult.data.currency !== "INR" ||
+            !["Pending", "Processing"].includes(offerResult.data.status)
+        ) {
+            return res.status(404).json({
+                success: false,
+                message: "Negotiated offer is invalid or unavailable."
+            });
+        }
+
+        // RECOVERY: Reuse the existing Razorpay order for Processing offers.
+        if (offerResult.data.status === "Processing") {
+            const existingOrderId = offerResult.data.paymentOrderId;
+
+            if (!existingOrderId) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Existing checkout could not be recovered. Please contact support."
+                });
+            }
+
+            const existingPending = await websiteStudioFirestoreREST.get(
+                "websiteStudioPendingNegotiatedRequests",
+                existingOrderId
+            );
+
+            if (
+                !existingPending.exists ||
+                existingPending.data.userUid !== user.uid ||
+                existingPending.data.offerId !== offerId ||
+                existingPending.data.amount !== offerResult.data.amount ||
+                existingPending.data.currency !== "INR" ||
+                !["Created", "Paid"].includes(existingPending.data.status)
+            ) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Existing payment details could not be verified. Please contact support."
+                });
+            }
+
+            const existingOrder = await razorpay.orders.fetch(existingOrderId);
+
+            if (
+                existingOrder.id !== existingOrderId ||
+                existingOrder.amount !== offerResult.data.amount * 100 ||
+                existingOrder.currency !== "INR" ||
+                existingOrder.notes?.userUid !== user.uid ||
+                existingOrder.notes?.offerId !== offerId
+            ) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Existing payment order verification failed. Please contact support."
+                });
+            }
+
+            const paymentList = await razorpay.orders.fetchPayments(existingOrderId);
+            const capturedPayment = (paymentList.items || []).find(payment =>
+                payment.order_id === existingOrderId &&
+                payment.status === "captured" &&
+                payment.amount === offerResult.data.amount * 100 &&
+                payment.currency === "INR"
+            );
+
+            if (capturedPayment) {
+                return res.json({
+                    success: true,
+                    paymentCaptured: true,
+                    orderId: existingOrderId,
+                    paymentId: capturedPayment.id,
+                    amount: existingOrder.amount,
+                    currency: existingOrder.currency,
+                    keyId: RAZORPAY_KEY_ID,
+                    customer: {
+                        name: user.displayName || "",
+                        email: user.email || "",
+                        contact: existingPending.data.mobile || ""
+                    }
+                });
+            }
+
+            if (
+                ["created", "attempted"].includes(existingOrder.status) &&
+                ["Created", "Paid"].includes(existingPending.data.status)
+            ) {
+                return res.json({
+                    success: true,
+                    reusedOrder: true,
+                    orderId: existingOrderId,
+                    amount: existingOrder.amount,
+                    currency: existingOrder.currency,
+                    keyId: RAZORPAY_KEY_ID,
+                    customer: {
+                        name: existingPending.data.userName || user.displayName || "",
+                        email: existingPending.data.userEmail || user.email || "",
+                        contact: existingPending.data.mobile || ""
+                    }
+                });
+            }
+
+            return res.status(409).json({
+                success: false,
+                message: "The previous payment is not confirmed as retryable. Please contact support before trying again."
+            });
+        }
+
+        const now = Date.now();
+        const lockCollection = "websiteStudioNegotiatedOrderLocks";
+        const lockResult = await websiteStudioFirestoreREST.get(
+            lockCollection,
+            offerId
+        );
+
+        if (lockResult.exists) {
+            if (Number(lockResult.data.expiresAt || 0) > now) {
+                return res.status(409).json({
+                    success: false,
+                    message: "A checkout is already being created for this offer. Please try again shortly."
+                });
+            }
+
+            await websiteStudioFirestoreREST.remove(lockCollection, offerId);
+        }
+
+        try {
+            await websiteStudioFirestoreREST.create(
+                lockCollection,
+                offerId,
+                {
+                    userUid: user.uid,
+                    status: "Creating",
+                    createdAt: now,
+                    expiresAt: now + 15 * 60 * 1000
+                }
+            );
+            acquiredLockId = offerId;
+        } catch (lockError) {
+            if (lockError.response?.status === 409) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Checkout is already being created. Please try again."
+                });
+            }
+            throw lockError;
+        }
+
+        const amount = offerResult.data.amount;
+
+        const order = await razorpay.orders.create({
+            amount: amount * 100,
+            currency: "INR",
+            receipt: "wsn_" + crypto.randomUUID().replace(/-/g, "").slice(0, 20),
+            notes: {
+                purpose: "Website Studio negotiated website request",
+                userUid: user.uid,
+                offerId
+            }
+        });
+
+        const pendingNow = Date.now();
+
+        await websiteStudioFirestoreREST.create(
+            "websiteStudioPendingNegotiatedRequests",
+            order.id,
+            {
+                userUid: user.uid,
+                userName: user.displayName || offerResult.data.userName || "",
+                userEmail: user.email || offerResult.data.userEmail || "",
+                offerId,
+                brandName: brandName.trim(),
+                websiteType,
+                mobile: mobile.trim(),
+                details: details.trim(),
+                amount,
+                currency: "INR",
+                status: "Created",
+                createdAt: pendingNow,
+                updatedAt: pendingNow
+            }
+        );
+
+        await websiteStudioFirestoreREST.update(
+            "websiteStudioNegotiatedOffers",
+            offerId,
+            {
+                status: "Processing",
+                paymentOrderId: order.id,
+                updatedAt: pendingNow
+            }
+        );
+
+        await websiteStudioFirestoreREST.update(
+            lockCollection,
+            offerId,
+            {
+                status: "Created",
+                orderId: order.id,
+                expiresAt: pendingNow + 15 * 60 * 1000
+            }
+        );
+
+        acquiredLockId = null;
+
+        return res.json({
+            success: true,
+            orderId: order.id,
+            amount: order.amount,
+            currency: order.currency,
+            keyId: RAZORPAY_KEY_ID,
+            customer: {
+                name: user.displayName || "",
+                email: user.email || "",
+                contact: mobile.trim()
+            }
+        });
+
+    } catch (error) {
+        if (acquiredLockId) {
+            try {
+                await websiteStudioFirestoreREST.remove(
+                    "websiteStudioNegotiatedOrderLocks",
+                    acquiredLockId
+                );
+            } catch (cleanupError) {
+                console.error("Negotiated checkout lock cleanup error:", cleanupError.message);
+            }
+        }
+
+        console.error("Negotiated payment order error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to start negotiated payment."
+        });
+    }
+});
+
 app.post("/api/website-studio/verify-payment", async (req, res) => {
     try {
         const authHeader = req.headers.authorization || "";
@@ -1180,10 +1539,11 @@ app.post("/api/website-studio/verify-payment", async (req, res) => {
         if (
             typeof razorpay_order_id !== "string" ||
             typeof razorpay_payment_id !== "string" ||
-            typeof razorpay_signature !== "string" ||
+            (razorpay_signature !== undefined &&
+                typeof razorpay_signature !== "string") ||
             !razorpay_order_id ||
             !razorpay_payment_id ||
-            !razorpay_signature
+            (razorpay_signature !== undefined && !razorpay_signature)
         ) {
             return res.status(400).json({ success: false, message: "Invalid payment response." });
         }
@@ -1349,6 +1709,296 @@ app.post("/api/website-studio/verify-payment", async (req, res) => {
         });
     } catch (error) {
         console.error("Website Studio payment verification error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Payment verification failed. If money was deducted, contact support."
+        });
+    }
+});
+
+
+app.post("/api/website-studio/negotiated-offers/verify-payment", async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization || "";
+        const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+
+        if (!token || !websiteStudioAuth || !razorpay || !RAZORPAY_KEY_SECRET) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication or payment verification unavailable."
+            });
+        }
+
+        const decoded = await websiteStudioAuth.verifyIdToken(token);
+        const user = await websiteStudioAuth.getUser(decoded.uid);
+
+        const {
+            offerId,
+            razorpay_order_id,
+            razorpay_payment_id,
+            razorpay_signature,
+            termsAccepted,
+            termsVersion,
+            termsAcceptedAt
+        } = req.body || {};
+
+        if (
+            termsAccepted !== true ||
+            termsVersion !== "website-studio-terms-2026-12-01" ||
+            typeof termsAcceptedAt !== "string" ||
+            !Number.isFinite(Date.parse(termsAcceptedAt))
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Terms & Conditions acceptance is required."
+            });
+        }
+
+        if (
+            typeof offerId !== "string" ||
+            !/^[a-f0-9-]{36}$/i.test(offerId) ||
+            typeof razorpay_order_id !== "string" ||
+            typeof razorpay_payment_id !== "string" ||
+            (razorpay_signature !== undefined && typeof razorpay_signature !== "string") ||
+            !razorpay_order_id ||
+            !razorpay_payment_id
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid payment response."
+            });
+        }
+
+        const pendingResult = await websiteStudioFirestoreREST.get(
+            "websiteStudioPendingNegotiatedRequests",
+            razorpay_order_id
+        );
+
+        if (
+            !pendingResult.exists ||
+            pendingResult.data.userUid !== user.uid ||
+            pendingResult.data.offerId !== offerId ||
+            !["Created", "Paid"].includes(pendingResult.data.status) ||
+            !Number.isSafeInteger(pendingResult.data.amount) ||
+            pendingResult.data.amount < 1 ||
+            pendingResult.data.currency !== "INR"
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Negotiated payment order is invalid or unavailable."
+            });
+        }
+
+        const pendingRequest = pendingResult.data;
+
+        const offerResult = await websiteStudioFirestoreREST.get(
+            "websiteStudioNegotiatedOffers",
+            offerId
+        );
+
+        if (
+            !offerResult.exists ||
+            offerResult.data.userUid !== user.uid ||
+            offerResult.data.amount !== pendingRequest.amount ||
+            !["Processing", "Paid"].includes(offerResult.data.status) ||
+            offerResult.data.paymentOrderId !== razorpay_order_id
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Negotiated offer verification failed."
+            });
+        }
+
+        const razorpayOrder = await razorpay.orders.fetch(razorpay_order_id);
+
+        if (
+            razorpayOrder.id !== razorpay_order_id ||
+            razorpayOrder.amount !== pendingRequest.amount * 100 ||
+            razorpayOrder.currency !== "INR" ||
+            razorpayOrder.notes?.userUid !== user.uid ||
+            razorpayOrder.notes?.offerId !== offerId
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Payment order verification failed."
+            });
+        }
+
+        // Standard checkout callback: verify Razorpay HMAC signature.
+        if (razorpay_signature) {
+            const expectedSignature = crypto
+                .createHmac("sha256", RAZORPAY_KEY_SECRET)
+                .update(razorpay_order_id + "|" + razorpay_payment_id)
+                .digest("hex");
+
+            const signatureBuffer = Buffer.from(expectedSignature);
+            const providedBuffer = Buffer.from(razorpay_signature);
+
+            if (
+                signatureBuffer.length !== providedBuffer.length ||
+                !crypto.timingSafeEqual(signatureBuffer, providedBuffer)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Payment signature verification failed."
+                });
+            }
+        } else {
+            // Recovery callback: independently confirm the captured payment with Razorpay.
+            const paymentList = await razorpay.orders.fetchPayments(razorpay_order_id);
+
+            const confirmedPayment = (paymentList.items || []).find(item =>
+                item.id === razorpay_payment_id &&
+                item.order_id === razorpay_order_id &&
+                item.status === "captured" &&
+                item.amount === pendingRequest.amount * 100 &&
+                item.currency === "INR"
+            );
+
+            if (!confirmedPayment) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Razorpay has not confirmed this payment as captured."
+                });
+            }
+        }
+
+        const payment = await razorpay.payments.fetch(razorpay_payment_id);
+
+        if (
+            payment.order_id !== razorpay_order_id ||
+            payment.status !== "captured" ||
+            payment.amount !== pendingRequest.amount * 100 ||
+            payment.currency !== "INR"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Payment is not confirmed or amount is incorrect."
+            });
+        }
+
+        const paymentHash = crypto
+            .createHash("sha256")
+            .update(razorpay_payment_id)
+            .digest("hex")
+            .slice(0, 24)
+            .toUpperCase();
+
+        const requestId = "WSN-" + paymentHash;
+        const now = Date.now();
+
+        const requestData = {
+            requestId,
+            userUid: user.uid,
+            userName: pendingRequest.userName || user.displayName || "",
+            userEmail: pendingRequest.userEmail || user.email || "",
+            brandName: pendingRequest.brandName,
+            websiteType: pendingRequest.websiteType,
+            mobile: pendingRequest.mobile,
+            details: pendingRequest.details,
+            packageId: "negotiated",
+            packageName: "Negotiated Website",
+            negotiatedOfferId: offerId,
+            status: "Pending",
+            paymentId: razorpay_payment_id,
+            paymentOrderId: razorpay_order_id,
+            paymentAmount: pendingRequest.amount,
+            paymentStatus: "Paid",
+            termsAccepted: true,
+            termsVersion: "website-studio-terms-2026-12-01",
+            termsAcceptedAt: Date.parse(termsAcceptedAt),
+            createdAt: now,
+            updatedAt: now
+        };
+
+        let existingRequest = await websiteStudioFirestoreREST.get(
+            "websiteStudioWebsiteRequests",
+            requestId
+        );
+
+        if (!existingRequest.exists) {
+            try {
+                await websiteStudioFirestoreREST.create(
+                    "websiteStudioWebsiteRequests",
+                    requestId,
+                    requestData
+                );
+            } catch (createError) {
+                if (createError.response?.status !== 409) {
+                    throw createError;
+                }
+            }
+
+            existingRequest = await websiteStudioFirestoreREST.get(
+                "websiteStudioWebsiteRequests",
+                requestId
+            );
+        }
+
+        if (
+            !existingRequest.exists ||
+            existingRequest.data.userUid !== user.uid ||
+            existingRequest.data.paymentId !== razorpay_payment_id ||
+            existingRequest.data.paymentOrderId !== razorpay_order_id ||
+            existingRequest.data.negotiatedOfferId !== offerId
+        ) {
+            return res.status(409).json({
+                success: false,
+                message: "Payment request conflict. Please contact support."
+            });
+        }
+
+        await websiteStudioFirestoreREST.update(
+            "websiteStudioPendingNegotiatedRequests",
+            razorpay_order_id,
+            {
+                status: "Paid",
+                paymentId: razorpay_payment_id,
+                requestId,
+                updatedAt: now
+            }
+        );
+
+        await websiteStudioFirestoreREST.update(
+            "websiteStudioNegotiatedOffers",
+            offerId,
+            {
+                status: "Paid",
+                paymentId: razorpay_payment_id,
+                requestId,
+                updatedAt: now
+            }
+        );
+
+        const lockResult = await websiteStudioFirestoreREST.get(
+            "websiteStudioNegotiatedOrderLocks",
+            offerId
+        );
+
+        if (lockResult.exists) {
+            await websiteStudioFirestoreREST.update(
+                "websiteStudioNegotiatedOrderLocks",
+                offerId,
+                {
+                    status: "Paid",
+                    paymentId: razorpay_payment_id,
+                    requestId,
+                    updatedAt: now
+                }
+            );
+        }
+
+        return res.json({
+            success: true,
+            requestId,
+            status: existingRequest.data.status || "Pending",
+            paymentStatus: "PAID / CLOSED",
+            message: "Negotiated payment verified and website request confirmed."
+        });
+
+    } catch (error) {
+        console.error("Negotiated payment verification error:", error.message);
+
         return res.status(500).json({
             success: false,
             message: "Payment verification failed. If money was deducted, contact support."
@@ -8212,6 +8862,134 @@ const websiteStudioAdminStatusLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false
 });
+
+
+app.post(
+    "/api/website-studio/admin/negotiated-offer",
+    websiteStudioAdminStatusLimiter,
+    requireWebsiteStudioAdmin,
+    async (req, res) => {
+        res.set("Cache-Control", "no-store");
+
+        try {
+            const userUid = req.body?.userUid;
+            const amount = Number(req.body?.amount);
+
+            if (
+                typeof userUid !== "string" ||
+                userUid.length < 1 ||
+                userUid.length > 150 ||
+                userUid.trim() !== userUid ||
+                userUid.includes("/") ||
+                /[\u0000-\u001F\u007F]/.test(userUid) ||
+                !Number.isSafeInteger(amount) ||
+                amount < 1 ||
+                amount > 1000000
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Select a customer and enter a valid whole amount."
+                });
+            }
+
+            const customer = await websiteStudioFirestoreREST.get(
+                "websiteStudioUsers",
+                userUid
+            );
+
+            if (!customer.exists) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Registered customer not found."
+                });
+            }
+
+            const existingOffers = await websiteStudioFirestoreREST.findAllByField(
+                "websiteStudioNegotiatedOffers",
+                "userUid",
+                userUid
+            );
+
+            const pendingOffers = (existingOffers || [])
+                .filter(item => item.data.status === "Pending")
+                .sort((a, b) =>
+                    Number(b.data.updatedAt || b.data.createdAt || 0) -
+                    Number(a.data.updatedAt || a.data.createdAt || 0)
+                );
+
+            const processingOffer = (existingOffers || []).find(
+                item => item.data.status === "Processing"
+            );
+
+            if (processingOffer) {
+                return res.status(409).json({
+                    success: false,
+                    message: "This customer already has a payment in progress. Try again after that payment is resolved."
+                });
+            }
+
+            const now = Date.now();
+            let offerId;
+            let action;
+
+            if (pendingOffers.length > 0) {
+                offerId = pendingOffers[0].id;
+
+                await websiteStudioFirestoreREST.update(
+                    "websiteStudioNegotiatedOffers",
+                    offerId,
+                    {
+                        amount,
+                        currency: "INR",
+                        status: "Pending",
+                        updatedAt: now,
+                        updatedBy: req.websiteStudioAdmin.uid
+                    }
+                );
+
+                action = "updated";
+            } else {
+                offerId = require("crypto").randomUUID();
+
+                await websiteStudioFirestoreREST.create(
+                    "websiteStudioNegotiatedOffers",
+                    offerId,
+                    {
+                        userUid,
+                        userName: customer.data.name || "",
+                        userEmail: customer.data.email || "",
+                        amount,
+                        currency: "INR",
+                        status: "Pending",
+                        createdAt: now,
+                        updatedAt: now,
+                        createdBy: req.websiteStudioAdmin.uid
+                    }
+                );
+
+                action = "created";
+            }
+
+            return res.json({
+                success: true,
+                offerId,
+                amount,
+                status: "Pending",
+                action,
+                message: action === "updated"
+                    ? "Negotiated amount updated successfully in the customer's Website Studio account."
+                    : "Negotiated payment offer sent successfully to the customer's Website Studio account."
+            });
+        } catch (error) {
+            console.error("Admin negotiated offer error:", error.message);
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to send negotiated amount."
+            });
+        }
+    }
+);
 
 const WEBSITE_STUDIO_ALLOWED_STATUSES = [
     "Pending",

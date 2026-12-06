@@ -116,10 +116,11 @@
                             <th>Email</th>
                             <th>Mobile</th>
                             <th>Registered</th>
+                            <th>Negotiated Payment</th>
                         </tr>
                     </thead>
                     <tbody id="customersTable">
-                        <tr><td colspan="4" class="empty">Loading customers...</td></tr>
+                        <tr><td colspan="5" class="empty">Loading customers...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -129,6 +130,55 @@
             Dashboard data is read-only. Administrative access is server-authorized.
         </p>
     </main>
+
+
+    <!-- NEGOTIATED PAYMENT MODAL -->
+    <div id="negotiatedCustomerModal" class="negotiated-modal" hidden>
+        <div class="negotiated-modal-backdrop" data-close-negotiated></div>
+
+        <section class="negotiated-modal-card"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="negotiatedModalTitle">
+
+            <button type="button"
+                    class="negotiated-modal-close"
+                    data-close-negotiated
+                    aria-label="Close">&times;</button>
+
+            <h2 id="negotiatedModalTitle">Create Negotiated Payment</h2>
+            <p class="negotiated-modal-subtitle">
+                Send a custom payment offer to this registered customer.
+            </p>
+
+            <div class="negotiated-customer-details">
+                <p><strong>Customer:</strong> <span id="negotiatedCustomerName">—</span></p>
+                <p><strong>Email:</strong> <span id="negotiatedCustomerEmail">—</span></p>
+                <p><strong>Mobile:</strong> <span id="negotiatedCustomerMobile">—</span></p>
+            </div>
+
+            <label for="negotiatedAmount">Negotiated Amount (INR)</label>
+            <input
+                id="negotiatedAmount"
+                type="number"
+                min="1"
+                max="1000000"
+                step="1"
+                placeholder="Enter custom amount"
+                required
+            >
+
+            <p id="negotiatedOfferMessage"
+               class="negotiated-offer-message"
+               role="status"></p>
+
+            <button type="button"
+                    id="sendNegotiatedOfferBtn"
+                    class="send-negotiated-btn">
+                Send Negotiated Payment
+            </button>
+        </section>
+    </div>
 
     <script type="module" src="js/website-studio-admin-dashboard.js"></script>
 </body>

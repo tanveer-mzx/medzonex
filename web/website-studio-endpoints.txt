@@ -1,0 +1,516 @@
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
+const websitePasswordResetLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
+const WEBSITE_OTP_COLLECTION = "websiteStudioPendingSignups";
+const WEBSITE_USERS_COLLECTION = "websiteStudioUsers";
+const WEBSITE_PASSWORD_RESET_COLLECTION = "websiteStudioPasswordResetOTPs";
+
+function normalizeWebsiteEmail(email) {
+    return String(email || "").trim().toLowerCase();
+}
+
+function generateWebsiteOTP() {
+    return String(crypto.randomInt(100000, 1000000));
+}
+
+function websiteOTPEmailHTML(name, otp) {
+    return `
+    <div style="font-family:Arial,sans-serif;background:#f4f7fb;padding:30px">
+      <div style="max-width:480px;margin:auto;background:#ffffff;padding:30px;border-radius:14px">
+        <h2 style="color:#155eef">MedZoneX Website Studio</h2>
+        <p>Hello ${String(name || "User").replace(/[&<>"']/g, c => ({
+            "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+        }[c]))},</p>
+        <p>Your email verification code is:</p>
+        <h1 style="letter-spacing:8px;color:#155eef">${otp}</h1>
+        <p>This code expires in <b>5 minutes</b>.</p>
+        <p>If you did not request this, you can ignore this email.</p>
+        <hr>
+        <p style="color:#888;font-size:12px">MedZoneX Website Studio</p>
+      </div>
+    </div>`;
+}
+
+async function sendWebsiteOTP(email, name, otp) {
+    return sendEmail({
+        to: email,
+        subject: "Verify your MedZoneX Website Studio account",
+        html: websiteOTPEmailHTML(name, otp)
+    });
+}
+
+// SIGNUP
+app.post(
+    "/api/website-studio/signup",
+    websiteSignupLimiter,
+    async (req, res) => {
+        try {
+            if (!websiteStudioAuth || !websiteStudioDb) {
+                return res.status(503).json({
+                    message: "Website Studio service is unavailable."
+                });
+            }
+
+            if (!resendVerified) {
+                return res.status(503).json({
+                    message: "Email service is not configured."
+                });
+            }
+
+            const name = String(req.body.name || "").trim();
+            const mobile = String(req.body.mobile || "").trim();
+            const email = normalizeWebsiteEmail(req.body.email);
+            const password = String(req.body.password || "");
+            const privacyAccepted = req.body.privacyAccepted === true;
+            const termsAccepted = req.body.termsAccepted === true;
+
+            if (!privacyAccepted || !termsAccepted) {
+                return res.status(400).json({
+                    message: "You must accept the Privacy Policy and Terms & Conditions."
+                });
+            }
+
+            if (!name || !mobile || !email || !password) {
+                return res.status(400).json({
+                    message: "All fields are required."
+                });
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return res.status(400).json({
+                    message: "Enter a valid email address."
+                });
+            }
+
+            if (!/^[0-9+()\-\s]{8,20}$/.test(mobile)) {
+                return res.status(400).json({
+                    message: "Enter a valid mobile number."
+                });
+            }
+
+            if (password.length < 8) {
+                return res.status(400).json({
+                    message: "Password must be at least 8 characters."
+                });
+            }
+
+            let userRecord;
+
+            try {
+                userRecord = await websiteStudioAuth.createUser({
+                    email,
+                    password,
+                    displayName: name,
+                    emailVerified: false
+                });
+            } catch (error) {
+                if (error.code === "auth/email-already-exists") {
+                    return res.status(409).json({
+                        message: "This email is already registered. Please login or reset your password."
+                    });
+                }
+                throw error;
+            }
+
+            const otp = generateWebsiteOTP();
+            const otpHash = await bcrypt.hash(otp, 10);
+
+            const pendingRef = websiteStudioDb
+                .collection(WEBSITE_OTP_COLLECTION)
+                .doc(userRecord.uid);
+
+            await pendingRef.set({
+                uid: userRecord.uid,
+                name,
+                mobile,
+                email,
+                privacyAccepted,
+                termsAccepted,
+                privacyPolicyVersion: "2026-11-30",
+                termsVersion: "2026-11-30",
+                consentAcceptedAt: admin.firestore.FieldValue.serverTimestamp(),
+                otpHash,
+                attempts: 0,
+                resendCount: 0,
+                createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                lastSentAt: Date.now(),
+                expiresAt: Date.now() + 5 * 60 * 1000
+            });
+
+            try {
+                await sendWebsiteOTP(email, name, otp);
+            } catch (emailError) {
+                await pendingRef.delete().catch(() => {});
+                await websiteStudioAuth.deleteUser(userRecord.uid).catch(() => {});
+                console.error("Website Studio OTP email failed:", emailError.message);
+                return res.status(502).json({
+                    message: "OTP email could not be sent. Please try again."
+                });
+            }
+
+            return res.status(200).json({
+                message: "OTP sent to your email. Please verify to activate your account."
+            });
+
+        } catch (error) {
+            console.error("Website Studio signup error:", error.message);
+            return res.status(500).json({
+                message: "Signup failed. Please try again."
+            });
+        }
+    }
+);
+
+// PASSWORD RESET OTP REQUEST
+app.post(
+    "/api/website-studio/password-reset/request",
+    websitePasswordResetRequestLimiter,
+    async (req, res) => {
+        try {
+            if (!websiteStudioAuth || !websiteStudioDb || !resendVerified) {
+                return res.status(503).json({
+                    message: "Password reset service is unavailable."
+                });
+            }
+
+            const email = normalizeWebsiteEmail(req.body.email);
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return res.status(400).json({
+                    message: "Enter a valid email address."
+                });
+            }
+
+            const genericMessage = "If an account exists for this email, a reset OTP will be sent.";
+
+            let userRecord;
+
+            try {
+                userRecord = await websiteStudioAuth.getUserByEmail(email);
+            } catch (error) {
+                if (error.code === "auth/user-not-found") {
+                    return res.status(200).json({ message: genericMessage });
+                }
+                throw error;
+            }
+
+            if (!userRecord.emailVerified) {
+                return res.status(200).json({ message: genericMessage });
+            }
+
+            const resetRef = websiteStudioDb
+                .collection(WEBSITE_PASSWORD_RESET_COLLECTION)
+                .doc(userRecord.uid);
+
+            const existing = await resetRef.get();
+
+            if (existing.exists) {
+                const previous = existing.data();
+                if (Date.now() - (previous.lastSentAt || 0) < 60 * 1000) {
+                    return res.status(429).json({
+                        message: "Please wait 60 seconds before requesting another OTP."
+                    });
+                }
+            }
+
+            const otp = generateWebsiteOTP();
+            const otpHash = await bcrypt.hash(otp, 10);
+
+            await resetRef.set({
+                uid: userRecord.uid,
+                email,
+                otpHash,
+                attempts: 0,
+                createdAt: Date.now(),
+                lastSentAt: Date.now(),
+                expiresAt: Date.now() + 5 * 60 * 1000
+            });
+
+            try {
+                await sendEmail({
+                    to: email,
+                    subject: "MedZoneX Website Studio Password Reset OTP",
+                    html: websiteOTPEmailHTML(userRecord.displayName || "User", otp)
+                });
+            } catch (emailError) {
+                await resetRef.delete().catch(() => {});
+                console.error("Password reset OTP email failed:", emailError.message);
+                return res.status(502).json({
+                    message: "Unable to send reset OTP. Please try again."
+                });
+            }
+
+            return res.status(200).json({ message: genericMessage });
+
+        } catch (error) {
+            console.error("Website Studio password reset request error:", error.message);
+            return res.status(500).json({
+                message: "Unable to process password reset request."
+            });
+        }
+    }
+);
+
+// VERIFY OTP AND RESET PASSWORD
+app.post(
+    "/api/website-studio/password-reset/confirm",
+    websitePasswordResetLimiter,
+    async (req, res) => {
+        try {
+            if (!websiteStudioAuth || !websiteStudioDb) {
+                return res.status(503).json({
+                    message: "Password reset service is unavailable."
+                });
+            }
+
+            const email = normalizeWebsiteEmail(req.body.email);
+            const otp = String(req.body.otp || "").trim();
+            const newPassword = String(req.body.newPassword || "");
+
+            if (!email || !/^\d{6}$/.test(otp)) {
+                return res.status(400).json({
+                    message: "Enter your email and valid 6-digit OTP."
+                });
+            }
+
+            if (newPassword.length < 8) {
+                return res.status(400).json({
+                    message: "Password must be at least 8 characters."
+                });
+            }
+
+            const matches = await websiteStudioDb
+                .collection(WEBSITE_PASSWORD_RESET_COLLECTION)
+                .where("email", "==", email)
+                .limit(1)
+                .get();
+
+            if (matches.empty) {
+                return res.status(400).json({
+                    message: "Reset request invalid or expired. Request a new OTP."
+                });
+            }
+
+            const resetDoc = matches.docs[0];
+            const resetData = resetDoc.data();
+
+            if (Date.now() > resetData.expiresAt) {
+                await resetDoc.ref.delete();
+                return res.status(400).json({
+                    message: "OTP expired. Request a new one."
+                });
+            }
+
+            if ((resetData.attempts || 0) >= 5) {
+                await resetDoc.ref.delete();
+                return res.status(429).json({
+                    message: "Too many incorrect attempts. Request a new OTP."
+                });
+            }
+
+            const validOTP = await bcrypt.compare(otp, resetData.otpHash);
+
+            if (!validOTP) {
+                await resetDoc.ref.update({
+                    attempts: admin.firestore.FieldValue.increment(1)
+                });
+
+                return res.status(400).json({
+                    message: "Incorrect OTP."
+                });
+            }
+
+            await websiteStudioAuth.updateUser(resetData.uid, {
+                password: newPassword
+            });
+
+            await resetDoc.ref.delete();
+
+            return res.status(200).json({
+                message: "Password updated successfully. You can now login."
+            });
+
+        } catch (error) {
+            console.error("Website Studio password reset error:", error.message);
+            return res.status(500).json({
+                message: "Unable to reset password. Please try again."
+            });
+        }
+    }
+);
+
+// VERIFY OTP
+app.post(
+    "/api/website-studio/verify-otp",
+    websiteVerifyLimiter,
+    async (req, res) => {
+        try {
+            if (!websiteStudioAuth || !websiteStudioDb) {
+                return res.status(503).json({
+                    message: "Website Studio service is unavailable."
+                });
+            }
+
+            const email = normalizeWebsiteEmail(req.body.email);
+            const otp = String(req.body.otp || "").trim();
+
+            if (!email || !/^\d{6}$/.test(otp)) {
+                return res.status(400).json({
+                    message: "Enter your email and valid 6-digit OTP."
+                });
+            }
+
+            const matches = await websiteStudioDb
+                .collection(WEBSITE_OTP_COLLECTION)
+                .where("email", "==", email)
+                .limit(1)
+                .get();
+
+            if (matches.empty) {
+                return res.status(400).json({
+                    message: "OTP request not found. Please sign up again."
+                });
+            }
+
+            const pendingDoc = matches.docs[0];
+            const pending = pendingDoc.data();
+
+            if (Date.now() > pending.expiresAt) {
+                await pendingDoc.ref.delete();
+                await websiteStudioAuth.deleteUser(pending.uid).catch(() => {});
+                return res.status(400).json({
+                    message: "OTP expired. Please sign up again."
+                });
+            }
+
+            if (pending.attempts >= 5) {
+                await pendingDoc.ref.delete();
+                await websiteStudioAuth.deleteUser(pending.uid).catch(() => {});
+                return res.status(429).json({
+                    message: "Too many incorrect attempts. Please sign up again."
+                });
+            }
+
+            const validOTP = await bcrypt.compare(otp, pending.otpHash);
+
+            if (!validOTP) {
+                await pendingDoc.ref.update({
+                    attempts: admin.firestore.FieldValue.increment(1)
+                });
+
+                return res.status(400).json({
+                    message: "Incorrect OTP."
+                });
+            }
+
+            await websiteStudioAuth.updateUser(pending.uid, {
+                emailVerified: true
+            });
+
+            await websiteStudioDb
+                .collection(WEBSITE_USERS_COLLECTION)
+                .doc(pending.uid)
+                .set({
+                    uid: pending.uid,
+                    name: pending.name,
+                    mobile: pending.mobile,
+                    email: pending.email,
+                    emailVerified: true,
+                    privacyAccepted: pending.privacyAccepted,
+                    termsAccepted: pending.termsAccepted,
+                    privacyPolicyVersion: pending.privacyPolicyVersion,
+                    termsVersion: pending.termsVersion,
+                    consentAcceptedAt: pending.consentAcceptedAt,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp()
+                });
+
+            await pendingDoc.ref.delete();
+
+            return res.status(200).json({
+                message: "Email verified successfully. Your account is activated."
+            });
+
+        } catch (error) {
+            console.error("Website Studio OTP verification error:", error.message);
+            return res.status(500).json({
+                message: "Verification failed. Please try again."
+            });
+        }
+    }
+);
+
+// RESEND OTP
+app.post(
+    "/api/website-studio/resend-otp",
+    websiteResendLimiter,
+    async (req, res) => {
+        try {
+            if (!websiteStudioAuth || !websiteStudioDb) {
+                return res.status(503).json({
+                    message: "Website Studio service is unavailable."
+                });
+            }
+
+            if (!resendVerified) {
+                return res.status(503).json({
+                    message: "Email service is not configured."
+                });
+            }
+
+            const email = normalizeWebsiteEmail(req.body.email);
+
+            if (!email) {
+                return res.status(400).json({
+                    message: "Email is required."
+                });
+            }
+
+            const matches = await websiteStudioDb
+                .collection(WEBSITE_OTP_COLLECTION)
+                .where("email", "==", email)
+                .limit(1)
+                .get();
+
+            if (matches.empty) {
+                return res.status(404).json({
+                    message: "Signup request not found. Please sign up again."
+                });
+            }
+
+            const pendingDoc = matches.docs[0];
+            const pending = pendingDoc.data();
+
+            if (Date.now() > pending.expiresAt) {
+                await pendingDoc.ref.delete();
+                await websiteStudioAuth.deleteUser(pending.uid).catch(() => {});
+                return res.status(400).json({
+                    message: "OTP expired. Please sign up again."
+                });
+            }
+
+            if (Date.now() - pending.lastSentAt < 60 * 1000) {
+                return res.status(429).json({
+                    message: "Please wait 60 seconds before requesting another OTP."
+                });
+            }
+
+            if ((pending.resendCount || 0) >= 4) {
+                return res.status(429).json({
+                    message: "Resend limit reached. Please sign up again later."
+                });
+            }
+
+            const newOTP = generateWebsiteOTP();
+            const newHash = await bcrypt.hash(newOTP, 10);
+
+            await sendWebsiteOTP(email, pending.name, newOTP);

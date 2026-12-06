@@ -56,6 +56,7 @@ onAuthStateChanged(websiteAuth, (user) => {
 
     updateProfileUI(user);
     loadWebsiteRequests();
+    loadNegotiatedOffers();
 });
 
 /* LOGOUT */
@@ -197,6 +198,14 @@ websiteTermsContinue?.addEventListener("click", () => {
     if (!websiteTermsAccept.checked) return;
     websiteTermsAcceptedForSubmit = true;
     closeWebsiteTerms();
+
+    if (pendingNegotiatedCheckout) {
+        const data = pendingNegotiatedCheckout;
+        pendingNegotiatedCheckout = null;
+        startNegotiatedCheckout(data);
+        return;
+    }
+
     websiteRequestForm.requestSubmit();
 });
 
@@ -367,6 +376,204 @@ websiteRequestForm?.addEventListener("submit", async (event) => {
         websiteRequestSubmit.textContent = packagePaymentLabels[packageId] || "Proceed to Payment →";
     }
 });
+
+
+/* CUSTOMER NEGOTIATED OFFERS */
+let pendingNegotiatedCheckout = null;
+
+async function loadNegotiatedOffers() {
+    const box = document.getElementById("negotiatedOffers");
+    if (!box || !websiteAuth.currentUser) return;
+
+    try {
+        const token = await websiteAuth.currentUser.getIdToken();
+        const response = await fetch("/api/website-studio/negotiated-offers", {
+            headers: { Authorization: "Bearer " + token }
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to load offers.");
+        }
+
+        if (!result.offers || !result.offers.length) {
+            box.innerHTML = "";
+            return;
+        }
+
+        box.innerHTML = '<h3 class="negotiated-offers-heading">Your Special Website Offers</h3>' +
+            result.offers.map(offer => {
+                const id = escapeWebsiteRequestHTML(offer.offerId);
+                const status = escapeWebsiteRequestHTML(offer.status || "Pending");
+                const amount = Number(offer.amount || 0).toLocaleString("en-IN");
+
+                return '<article class="negotiated-offer-card">' +
+                    '<div class="negotiated-offer-top"><h3>Website Development</h3><strong>₹' + amount + '</strong></div>' +
+                    '<p>Status: ' + status + '</p>' +
+                    '<form class="negotiated-offer-form" data-offer-id="' + id + '">' +
+                    '<label>Brand / Business Name<input name="brandName" maxlength="100" required></label>' +
+                    '<label>Website Type<select name="websiteType" required>' +
+                    '<option value="">Select website type</option>' +
+                    '<option>Restaurant / Cafe</option><option>Medical Store Management</option>' +
+                    '<option>Grocery Shop</option><option>Business Website</option>' +
+                    '<option>Personal / Portfolio Website</option><option>E-commerce Website</option><option>Other</option>' +
+                    '</select></label>' +
+                    '<label>Mobile Number<input name="mobile" type="tel" maxlength="15" required></label>' +
+                    '<label>Website Requirements<textarea name="details" maxlength="1500" required></textarea></label>' +
+                    '<button type="submit">Accept Offer &amp; Continue</button>' +
+                    '<p class="negotiated-offer-message" aria-live="polite"></p>' +
+                    '</form></article>';
+            }).join("");
+    } catch (error) {
+        console.error("Negotiated offers loading error:", error);
+        box.innerHTML = "<p>Unable to load your offers. Please refresh the page.</p>";
+    }
+}
+
+document.getElementById("negotiatedOffers")?.addEventListener("click", event => {
+    const button = event.target.closest('.negotiated-offer-form button[type="submit"]');
+    if (!button) return;
+
+    const form = button.closest(".negotiated-offer-form");
+    if (!form) return;
+
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const values = new FormData(form);
+
+    pendingNegotiatedCheckout = {
+        offerId: form.dataset.offerId,
+        brandName: String(values.get("brandName") || "").trim(),
+        websiteType: String(values.get("websiteType") || "").trim(),
+        mobile: String(values.get("mobile") || "").trim(),
+        details: String(values.get("details") || "").trim(),
+        form
+    };
+
+    openWebsiteTerms();
+});
+
+async function startNegotiatedCheckout(data) {
+    const button = data.form.querySelector('button[type="submit"]');
+    const message = data.form.querySelector(".negotiated-offer-message");
+
+    try {
+        button.disabled = true;
+        button.textContent = "Preparing payment...";
+
+        const user = websiteAuth.currentUser;
+        if (!user) throw new Error("Please log in again.");
+
+        const token = await user.getIdToken();
+        const response = await fetch("/api/website-studio/negotiated-offers/create-payment-order", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token
+            },
+            body: JSON.stringify({
+                offerId: data.offerId,
+                brandName: data.brandName,
+                websiteType: data.websiteType,
+                mobile: data.mobile,
+                details: data.details
+            })
+        });
+
+        const order = await response.json();
+        if (!response.ok || !order.success) {
+            throw new Error(order.message || "Unable to create payment order.");
+        }
+
+        async function verifyPayment(payment) {
+            const verifyResponse = await fetch("/api/website-studio/negotiated-offers/verify-payment", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: "Bearer " + token
+                },
+                body: JSON.stringify({
+                    offerId: data.offerId,
+                    razorpay_order_id: payment.orderId,
+                    razorpay_payment_id: payment.paymentId,
+                    razorpay_signature: payment.signature,
+                    termsAccepted: true,
+                    termsVersion: "website-studio-terms-2026-12-01",
+                    termsAcceptedAt: new Date().toISOString()
+                })
+            });
+
+            const verified = await verifyResponse.json();
+            if (!verifyResponse.ok || !verified.success) {
+                throw new Error(verified.message || "Payment verification failed.");
+            }
+
+            message.textContent = "Payment successful! Your website request has been submitted.";
+            button.textContent = "Payment Completed";
+            await loadNegotiatedOffers();
+            await loadWebsiteRequests();
+        }
+
+        if (order.paymentCaptured) {
+            await verifyPayment({
+                orderId: order.orderId,
+                paymentId: order.paymentId
+            });
+            return;
+        }
+
+        if (typeof Razorpay === "undefined") {
+            throw new Error("Payment gateway not loaded. Please refresh the page.");
+        }
+
+        const checkout = new Razorpay({
+            key: order.keyId,
+            amount: order.amount,
+            currency: order.currency || "INR",
+            name: "MedZoneX Website Studio",
+            description: "Negotiated Website Development",
+            order_id: order.orderId,
+            prefill: order.customer || {},
+            handler: async payment => {
+                try {
+                    button.textContent = "Verifying payment...";
+                    await verifyPayment({
+                        orderId: payment.razorpay_order_id,
+                        paymentId: payment.razorpay_payment_id,
+                        signature: payment.razorpay_signature
+                    });
+                } catch (error) {
+                    console.error("Negotiated payment verification:", error);
+                    message.textContent = error.message;
+                    button.disabled = false;
+                    button.textContent = "Retry Payment Verification";
+                }
+            },
+            modal: {
+                ondismiss: () => {
+                    button.disabled = false;
+                    button.textContent = "Continue Payment";
+                    message.textContent = "Payment window closed. You can try again.";
+                }
+            }
+        });
+
+        checkout.on("payment.failed", () => {
+            button.disabled = false;
+            button.textContent = "Retry Payment";
+            message.textContent = "Payment failed. Please try again.";
+        });
+
+        checkout.open();
+    } catch (error) {
+        console.error("Negotiated checkout error:", error);
+        message.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Accept Offer & Continue";
+    }
+}
 
 /* LOAD MY WEBSITE REQUESTS */
 async function loadWebsiteRequests() {
