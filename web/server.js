@@ -12,6 +12,7 @@ const multer = require("multer");
 const sharp = require("sharp");
 const path = require("path");
 const PDFDocument = require("pdfkit");
+const { renderWebsiteStudioInvoicePdf } = require("./website-studio-invoice-pdf");
 
 const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY
@@ -1701,6 +1702,23 @@ app.post("/api/website-studio/verify-payment", async (req, res) => {
             );
         }
 
+
+        await sendWebsiteStudioPaymentInvoice({
+            requestId,
+            paymentId: razorpay_payment_id,
+            orderId: razorpay_order_id,
+            paidAt: payment.created_at
+                ? payment.created_at * 1000
+                : now,
+            customerName: requestData.userName,
+            email: requestData.userEmail,
+            mobile: requestData.mobile,
+            brandName: requestData.brandName,
+            websiteType: requestData.websiteType,
+            packageName: requestData.packageName,
+            amount: requestData.paymentAmount
+        });
+
         return res.json({
             success: true,
             requestId,
@@ -1987,6 +2005,23 @@ app.post("/api/website-studio/negotiated-offers/verify-payment", async (req, res
                 }
             );
         }
+
+
+        await sendWebsiteStudioPaymentInvoice({
+            requestId,
+            paymentId: razorpay_payment_id,
+            orderId: razorpay_order_id,
+            paidAt: payment.created_at
+                ? payment.created_at * 1000
+                : now,
+            customerName: requestData.userName,
+            email: requestData.userEmail,
+            mobile: requestData.mobile,
+            brandName: requestData.brandName,
+            websiteType: requestData.websiteType,
+            packageName: requestData.packageName,
+            amount: requestData.paymentAmount
+        });
 
         return res.json({
             success: true,
@@ -3254,6 +3289,189 @@ function createInvoicePdf(invoice) {
 }
 
 // ======================================================
+
+/* ======================================================
+   WEBSITE STUDIO PAYMENT INVOICE EMAIL
+====================================================== */
+
+async function sendWebsiteStudioPaymentInvoice(invoice) {
+    const collection = "websiteStudioPaymentInvoiceEmails";
+    const paymentId = String(invoice.paymentId || "").trim();
+
+    if (!paymentId || !invoice.email) {
+        console.error("[WEBSITE STUDIO INVOICE] Missing payment ID or customer email.");
+        return false;
+    }
+
+    const invoiceHash = crypto
+        .createHash("sha256")
+        .update(paymentId)
+        .digest("hex")
+        .slice(0, 16)
+        .toUpperCase();
+
+    const invoiceNumber = "MZX-WS-" + invoiceHash;
+    const now = Date.now();
+
+    try {
+        let emailRecord = await websiteStudioFirestoreREST.get(
+            collection,
+            paymentId
+        );
+
+        if (emailRecord.exists && emailRecord.data.status === "Sent") {
+            return true;
+        }
+
+        if (
+            emailRecord.exists &&
+            emailRecord.data.status === "Processing" &&
+            now - Number(emailRecord.data.updatedAt || 0) < 15 * 60 * 1000
+        ) {
+            console.log("[WEBSITE STUDIO INVOICE] Email already processing:", paymentId);
+            return false;
+        }
+
+        const lockData = {
+            paymentId,
+            requestId: invoice.requestId,
+            invoiceNumber,
+            status: "Processing",
+            updatedAt: now
+        };
+
+        if (emailRecord.exists) {
+            await websiteStudioFirestoreREST.update(
+                collection,
+                paymentId,
+                lockData
+            );
+        } else {
+            try {
+                await websiteStudioFirestoreREST.create(
+                    collection,
+                    paymentId,
+                    {
+                        ...lockData,
+                        createdAt: now
+                    }
+                );
+            } catch (createError) {
+                if (createError.response?.status !== 409) {
+                    throw createError;
+                }
+
+                emailRecord = await websiteStudioFirestoreREST.get(
+                    collection,
+                    paymentId
+                );
+
+                if (
+                    !emailRecord.exists ||
+                    emailRecord.data.status === "Sent" ||
+                    emailRecord.data.status === "Processing"
+                ) {
+                    return emailRecord.exists &&
+                        emailRecord.data.status === "Sent";
+                }
+
+                await websiteStudioFirestoreREST.update(
+                    collection,
+                    paymentId,
+                    lockData
+                );
+            }
+        }
+
+        const pdf = await renderWebsiteStudioInvoicePdf(
+            invoice,
+            invoiceNumber,
+            paymentId
+        );
+
+        const escapeHtml = value => String(value || "").replace(
+            /[&<>"']/g,
+            character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]
+        );
+
+        await sendEmail({
+            to: invoice.email,
+            subject: "Payment Successful – MedZoneX Website Studio | Invoice #" + invoiceNumber,
+            html: `
+                <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#222;">
+                    <h2 style="color:#16834a;">Payment Successful!</h2>
+                    <p>Hello ${escapeHtml(invoice.customerName || "Customer")},</p>
+                    <p>Your payment for MedZoneX Website Studio has been successfully verified.</p>
+                    <p><strong>Invoice Number:</strong> ${invoiceNumber}</p>
+                    <p><strong>Website Request ID:</strong> ${escapeHtml(invoice.requestId)}</p>
+                    <p><strong>Business / Brand:</strong> ${escapeHtml(invoice.brandName)}</p>
+                    <p><strong>Package:</strong> ${escapeHtml(invoice.packageName)}</p>
+                    <p><strong>Amount Paid:</strong> ${invoiceMoney(invoice.amount)}</p>
+                    <p><strong>Payment ID:</strong> ${escapeHtml(paymentId)}</p>
+                    <p><strong>Payment Status:</strong> PAID</p>
+                    <p>Your payment invoice is attached as a PDF.</p>
+                    <p>You can check your website request in your
+                    <a href="https://medzonex.site/medzonex-website-studio-dashboard.html">Website Studio Dashboard</a>.</p>
+                    <hr>
+                    <p>For assistance: support@medzonex.site<br>+91 91085 26149</p>
+                    <p>Regards,<br>MedZoneX Website Studio</p>
+                </div>
+            `,
+            attachments: [{
+                filename: "MedZoneX-Website-Invoice-" + invoiceNumber + ".pdf",
+                content: pdf.toString("base64")
+            }],
+            idempotencyKey: "website-studio-invoice-" + paymentId
+        });
+
+        await websiteStudioFirestoreREST.update(
+            collection,
+            paymentId,
+            {
+                status: "Sent",
+                invoiceNumber,
+                sentAt: Date.now(),
+                updatedAt: Date.now()
+            }
+        );
+
+        console.log("[WEBSITE STUDIO INVOICE] Email sent:", paymentId);
+        return true;
+
+    } catch (error) {
+        console.error(
+            "[WEBSITE STUDIO INVOICE] Email failed:",
+            paymentId,
+            error.message
+        );
+
+        try {
+            await websiteStudioFirestoreREST.update(
+                collection,
+                paymentId,
+                {
+                    status: "Failed",
+                    error: String(error.message || "Email failed").slice(0, 500),
+                    updatedAt: Date.now()
+                }
+            );
+        } catch (recordError) {
+            console.error(
+                "[WEBSITE STUDIO INVOICE] Could not update email record:",
+                recordError.message
+            );
+        }
+
+        return false;
+    }
+}
+
 // MEDZONEX INVOICE EMAIL QUEUE WORKER
 // ======================================================
 
